@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apparatus MK-16: Precision Audit Calibration Rig (Chapter 16)</title>
+  <style>
+    :root {
+      --bg-color: #0c0f14;
+      --card-bg: #141922;
+      --card-border: #222b3a;
+      --text-main: #d1d9e6;
+      --text-muted: #728299;
+      --accent-cyan: #00e5ff;
+      --accent-gold: #d4a359;
+      --accent-red: #ff3b30;
+      --accent-green: #30d158;
+      --steel-dark: #1b232f;
+      --steel-mid: #384659;
+      --steel-light: #73849c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, monospace;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1140px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-block h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+
+    .title-block p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    .spec-block {
+      text-align: right;
+      font-family: monospace;
+    }
+
+    .spec-block .spec-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .spec-block .client-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Area Display SVG */
+    .viewport {
+      background: radial-gradient(circle at 50% 40%, #161e2a 0%, #0d1117 75%);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      max-height: 600px;
+      display: block;
+      cursor: grab;
+    }
+
+    /* Tooltip Komponen */
+    .inspector-card {
+      margin-top: 16px;
+      background: #0f141c;
+      border: 1px solid #1f2735;
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 6px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 64px;
+      font-family: monospace;
+    }
+
+    .inspector-text h4 {
+      font-size: 13px;
+      color: var(--accent-cyan);
+      letter-spacing: 0.8px;
+    }
+
+    .inspector-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .inspector-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-align: right;
+    }
+
+    /* Panel Kontrol & Telemetri */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: #0f131a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .panel h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Tombol Interaktif Toggle */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      background: #171d27;
+      border: 1px solid #283446;
+      border-radius: 6px;
+      padding: 10px;
+      color: var(--text-main);
+      font-size: 11px;
+      font-family: monospace;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-cyan);
+      background: #1c2432;
+    }
+
+    .ctrl-btn.active {
+      border-color: var(--accent-red);
+      background: rgba(255, 59, 48, 0.12);
+    }
+
+    .ctrl-btn .tag {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .ctrl-btn.active .tag {
+      color: var(--accent-red);
+    }
+
+    .ctrl-btn .val {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Telemetri Angka */
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #1a2230;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .telemetry-row:last-child {
+      border-bottom: none;
+      padding-top: 12px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .telemetry-row .label {
+      color: var(--text-muted);
+    }
+
+    .telemetry-row .val {
+      font-weight: 700;
+    }
+
+    .val.cyan { color: var(--accent-cyan); }
+    .val.red { color: var(--accent-red); }
+    .val.gold { color: var(--accent-gold); }
+    .val.green { color: var(--accent-green); }
+
+    /* Animasi Part & Interaktivitas */
+    .interactive-part {
+      cursor: pointer;
+      transition: opacity 0.2s, filter 0.2s;
+    }
+
+    .interactive-part:hover {
+      filter: drop-shadow(0 0 6px var(--accent-cyan));
+      opacity: 0.95;
+    }
+
+    .active-flow {
+      stroke-dasharray: 8;
+      animation: fluidFlow 1.2s linear infinite;
+    }
+
+    @keyframes fluidFlow {
+      from { stroke-dashoffset: 32; }
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>FIG 01.0 // AUDIT CALIBRATION RIG (APPARATUS MK-16)</h1>
+      <p>PHYSICAL TEST METAPHOR &bull; PHASE III: TESTS OF DETAILS OF BALANCES (ARENS CH-16)</p>
+    </div>
+    <div class="spec-block">
+      <div class="spec-tag">REF: KERTAS KERJA B-01 // MEDIKA</div>
+      <div class="client-tag">KLIEN: PT MEDIKA NUSANTARA PRIMA (31/12/2023)</div>
+    </div>
+  </header>
+
+  <!-- VIEWPORT ISOMETRIK DENGAN SVG MURNI -->
+  <div class="viewport">
+    <svg id="rig-svg" viewBox="0 0 960 580" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="rig-drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#000" flood-opacity="0.8"/>
+        </filter>
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFE4A0"/>
+          <stop offset="50%" stop-color="#D4A359"/>
+          <stop offset="100%" stop-color="#8A5A18"/>
+        </linearGradient>
+        <linearGradient id="steel-light" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9EADC0"/>
+          <stop offset="50%" stop-color="#607185"/>
+          <stop offset="100%" stop-color="#344151"/>
+        </linearGradient>
+        <linearGradient id="steel-dark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2D3848"/>
+          <stop offset="100%" stop-color="#141B24"/>
+        </linearGradient>
+      </defs>
+
+      <!-- BASE & WORKBENCH CHASSIS -->
+      <g id="base-layer" filter="url(#rig-drop-shadow)">
+        <!-- Rubber Feet -->
+        <ellipse cx="260" cy="460" rx="20" ry="10" fill="#070A0E"/>
+        <ellipse cx="700" cy="460" rx="20" ry="10" fill="#070A0E"/>
+        <ellipse cx="480" cy="530" rx="24" ry="12" fill="#070A0E"/>
+        <ellipse cx="480" cy="360" rx="20" ry="10" fill="#070A0E"/>
+
+        <!-- Solid Baseplate (Isometric Slab) -->
+        <!-- Sisi Samping Kiri -->
+        <path d="M 220 420 L 480 540 L 480 564 L 220 444 Z" fill="#131922"/>
+        <!-- Sisi Samping Kanan -->
+        <path d="M 480 540 L 740 420 L 740 444 L 480 564 Z" fill="#1F2837"/>
+        <!-- Permukaan Atas Plat -->
+        <path d="M 220 420 L 480 300 L 740 420 L 480 540 Z" fill="#1A222E" stroke="#2F3C50" stroke-width="1.5"/>
+        <!-- Alur Penampung Residu / Oil Groove -->
+        <path d="M 238 420 L 480 312 L 722 420 L 480 528 Z" fill="none" stroke="#0E131A" stroke-width="3"/>
+        
+        <!-- Asset Nameplate Kuningan -->
+        <polygon points="440,544 520,508 520,524 440,560" fill="url(#brass)"/>
+        <text x="446" y="546" transform="rotate(-26.5 440 544)" font-size="7" font-weight="900" fill="#1A1205" font-family="monospace">KAP HARYANTO, MOORE &amp; REKAN</text>
+        
+        <!-- 4 Baut Soket Hex Sudut -->
+        <circle cx="242" cy="420" r="3" fill="#6A7A90"/>
+        <circle cx="480" cy="315" r="3" fill="#6A7A90"/>
+        <circle cx="718" cy="420" r="3" fill="#6A7A90"/>
+        <circle cx="480" cy="525" r="3" fill="#6A7A90"/>
+      </g>
+
+      <!-- TWIN GUIDE PILLARS & CROSS-RAIL -->
+      <g id="frame-pillars">
+        <!-- Tiang Kiri -->
+        <path d="M 296 385 L 308 380 L 308 190 L 296 195 Z" fill="url(#steel-light)"/>
+        <path d="M 308 380 L 316 384 L 316 194 L 308 190 Z" fill="#2E3A4B"/>
+        <!-- Tiang Kanan -->
+        <path d="M 644 380 L 656 385 L 656 195 L 644 190 Z" fill="url(#steel-light)"/>
+        <path d="M 656 385 L 664 381 L 664 191 L 656 195 Z" fill="#2E3A4B"/>
+        <!-- Crossbar / Rel Transversal Atas -->
+        <path d="M 296 200 L 664 200 L 664 214 L 296 214 Z" fill="#2B3646" stroke="#46576F" stroke-width="1"/>
+        <!-- Tanda Vernier Ruler -->
+        <line x1="340" y1="202" x2="340" y2="208" stroke="#00E5FF" stroke-width="1.5"/>
+        <line x1="380" y1="202" x2="380" y2="206" stroke="#8A99AC" stroke-width="1"/>
+        <line x1="420" y1="202" x2="420" y2="206" stroke="#8A99AC" stroke-width="1"/>
+        <line x1="480" y1="202" x2="480" y2="208" stroke="#00E5FF" stroke-width="1.5"/>
+        <line x1="540" y1="202" x2="540" y2="206" stroke="#8A99AC" stroke-width="1"/>
+        <line x1="600" y1="202" x2="600" y2="208" stroke="#00E5FF" stroke-width="1.5"/>
+      </g>
+
+      <!-- 1. INLET HOPPER & DETAIL TIE-IN SIEVE DRUM (KIRI) -->
+      <g id="mod-tie-in" class="interactive-part" onclick="inspect('tiein')">
+        <!-- Corong Masuk Saldo Bruto (Inlet Hopper) -->
+        <polygon points="320,110 400,90 380,180 340,190" fill="url(#steel-light)" stroke="#222B38"/>
+        <ellipse cx="360" cy="100" rx="40" ry="14" fill="#3D4B5D" stroke="#6C8099" stroke-width="1.5"/>
+        <ellipse cx="360" cy="100" rx="32" ry="9" fill="#00E5FF" fill-opacity="0.3"/>
+        <text x="360" y="80" text-anchor="middle" font-size="9" font-weight="800" fill="#8898AA" font-family="monospace">INLET: GROSS LEDGER</text>
+        <text x="360" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#00E5FF" font-family="monospace">Rp 24.850.000.000</text>
+
+        <!-- Silinder Saringan Tie-In -->
+        <rect x="335" y="190" width="50" height="50" rx="4" fill="#1C2430" stroke="#00E5FF" stroke-width="1.5"/>
+        <line x1="340" y1="205" x2="380" y2="205" stroke="#3D4E63" stroke-dasharray="3,2"/>
+        <line x1="340" y1="215" x2="380" y2="215" stroke="#3D4E63" stroke-dasharray="3,2"/>
+        <line x1="340" y1="225" x2="380" y2="225" stroke="#3D4E63" stroke-dasharray="3,2"/>
+        
+        <!-- Dial Gauge Penunjuk Keterikatan Rinci -->
+        <circle cx="395" cy="205" r="14" fill="#0F141C" stroke="url(#brass)" stroke-width="2"/>
+        <circle cx="395" cy="205" r="1.5" fill="#FFF"/>
+        <line x1="395" y1="205" x2="403" y2="200" stroke="#00E5FF" stroke-width="2"/>
+      </g>
+
+      <!-- PIPA HUBUNG UTAMA DARI TIE-IN KE CUTOFF GATE -->
+      <path d="M 360 240 L 360 290 L 420 320" fill="none" stroke="#2E3A4B" stroke-width="12" stroke-linecap="round"/>
+      <path id="flow-line-main" class="active-flow" d="M 360 240 L 360 290 L 420 320" fill="none" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- 2. CUTOFF GATE (FOB DESTINATION) & CASH BYPASS (TENGAH) -->
+      <g id="mod-cutoff" class="interactive-part" onclick="inspect('cutoff')">
+        <polygon points="410,290 470,260 470,330 410,360" fill="#252F3F" stroke="#485970" stroke-width="1.5"/>
+        <!-- Pisau Katup Gerbang (Sliding Knife) -->
+        <line id="cutoff-knife" x1="420" y1="305" x2="460" y2="285" stroke="#FF3B30" stroke-width="5"/>
+        <!-- Kenop Ulir Pengatur Pisah Batas -->
+        <ellipse cx="440" cy="265" rx="14" ry="7" fill="url(#brass)"/>
+        
+        <!-- PIPA EJEKSI AJE-01: FOB DESTINATION (-1,2 M) -->
+        <path id="pipe-fob" d="M 420 340 L 370 365 L 370 410" fill="none" stroke="#FF3B30" stroke-width="4" stroke-dasharray="4,2"/>
+        <polygon points="364,406 376,406 370,418" fill="#FF3B30"/>
+        <text x="350" y="380" font-size="8" font-weight="800" fill="#FF3B30" text-anchor="end" font-family="monospace">AJE-01: FOB PURGE (-1.2M)</text>
+
+        <!-- PIPA BYPASS AJE-02: KAS BANK BNI (-800 JT) -->
+        <path id="pipe-cash" d="M 460 300 L 510 275 L 540 275" fill="none" stroke="#00E5FF" stroke-width="3"/>
+        <circle cx="545" cy="275" r="5" fill="#121822" stroke="#00E5FF" stroke-width="1.5"/>
+        <text x="555" y="278" font-size="8" font-weight="800" fill="#00E5FF" font-family="monospace">AJE-02: BNI (+800JT)</text>
+      </g>
+
+      <!-- PIPA SALURAN MENUJU SIGHT-GLASS -->
+      <path d="M 470 310 L 520 335" fill="none" stroke="#2E3A4B" stroke-width="10" stroke-linecap="round"/>
+      <path class="active-flow" d="M 470 310 L 520 335" fill="none" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- 3. SIGHT-GLASS VAKUM (KLINIK SEHAT / FIKTIF: AJE-03) -->
+      <g id="mod-vacuum" class="interactive-part" onclick="inspect('vacuum')" transform="translate(520, 310)">
+        <rect x="-14" y="-30" width="28" height="40" rx="3" fill="#0E1622" fill-opacity="0.8" stroke="#50627A" stroke-width="1.5"/>
+        <ellipse cx="0" cy="-30" rx="14" ry="5" fill="url(#steel-light)"/>
+        <ellipse cx="0" cy="10" rx="14" ry="5" fill="url(#steel-light)"/>
+        <!-- Simbol Hampa / Void Fiktif -->
+        <circle cx="0" cy="-10" r="7" fill="#FF3B30" fill-opacity="0.3"/>
+        <text x="0" y="-7" text-anchor="middle" font-size="9" font-weight="900" fill="#FF3B30" font-family="monospace">∅</text>
+        <!-- Corong Bawah Ejeksi -->
+        <path id="pipe-void" d="M 0 12 L 0 50 L 30 65" fill="none" stroke="#FF3B30" stroke-width="3" stroke-dasharray="3,2"/>
+        <text x="36" y="64" font-size="8" font-weight="800" fill="#FF3B30" font-family="monospace">AJE-03: VOID (-650JT)</text>
+      </g>
+
+      <!-- 4. ROTARY DIVERTER VALVE (AFILIASI PT SURYA: RJE-01) -->
+      <g id="mod-diverter" class="interactive-part" onclick="inspect('diverter')" transform="translate(580, 260)">
+        <circle cx="0" cy="0" r="16" fill="#1C2430" stroke="#4B5C73" stroke-width="2"/>
+        <line x1="-10" y1="-10" x2="10" y2="10" stroke="url(#brass)" stroke-width="4" stroke-linecap="round"/>
+        <!-- Silinder Non-Current -->
+        <path id="pipe-affiliate" d="M 10 10 L 40 30" fill="none" stroke="#D4A359" stroke-width="3"/>
+        <rect x="40" y="20" width="20" height="30" rx="2" fill="#151C26" stroke="#D4A359" stroke-width="1.5"/>
+        <text x="66" y="32" font-size="8" font-weight="800" fill="#D4A359" font-family="monospace">RJE-01: NON-CURRENT</text>
+        <text x="66" y="42" font-size="7" fill="#728299" font-family="monospace">PT SURYA (-2.1M)</text>
+      </g>
+
+      <!-- 5. HYDROSTATIC NRV RECEPTACLE & MANOMETER EVALUASI CADANGAN (KANAN) -->
+      <g id="mod-nrv" class="interactive-part" onclick="inspect('nrv')" transform="translate(620, 320)">
+        <!-- Tabung Reaktor Kuarsa Kaca Transparan -->
+        <path d="M -26 -100 L 26 -126 L 26 20 L -26 46 Z" fill="#0F1D2E" fill-opacity="0.8" stroke="#00E5FF" stroke-width="2"/>
+        <!-- Isi Kolom Fluida Terverifikasi -->
+        <path id="nrv-fluid" d="M -22 -40 L 22 -62 L 22 16 L -22 38 Z" fill="#00E5FF" fill-opacity="0.35"/>
+        
+        <!-- PISTON PEMBERAT CADANGAN KERUGIAN (AJE-04) -->
+        <polygon points="-24,-52 24,-76 24,-60 -24,-36" fill="url(#steel-light)" stroke="#8CA0B8"/>
+        <!-- Pegas Kompresi Beban 6,3% -->
+        <path d="M 0 -76 Q -6 -82 0 -88 Q 6 -94 0 -100 Q -6 -106 0 -112" fill="none" stroke="#D4A359" stroke-width="2"/>
+        <!-- Cakram Pecah Kepailitan C-122 -->
+        <circle cx="24" cy="-68" r="5" fill="#FF3B30" stroke="#FFF" stroke-width="1"/>
+
+        <!-- U-TUBE MERCURY MANOMETER -->
+        <g transform="translate(42, -90)">
+          <rect x="-6" y="0" width="12" height="60" rx="2" fill="#0C1017" stroke="#344356" stroke-width="1"/>
+          <line x1="-2" y1="50" x2="-2" y2="35" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="2" y1="50" x2="2" y2="12" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="12" y="20" font-size="7" font-weight="800" fill="#00E5FF" font-family="monospace">REQ: 6.3%</text>
+          <text x="12" y="38" font-size="7" font-weight="800" fill="#FF3B30" font-family="monospace">DEFISIT:</text>
+          <text x="12" y="47" font-size="7" font-weight="900" fill="#FF3B30" font-family="monospace">-1.353M</text>
+        </g>
+
+        <!-- NOZZLE PENGELUARAN NILAI REALISASI BERSIH (DISCHARGE SPOUT) -->
+        <path d="M 0 42 L 0 76 L 24 88" fill="none" stroke="url(#steel-light)" stroke-width="8" stroke-linecap="round"/>
+        <path class="active-flow" d="M 0 42 L 0 76 L 24 88" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="20,83 32,91 24,98" fill="#00E5FF"/>
+
+        <!-- Label Output Bersih -->
+        <text x="40" y="94" font-size="10" font-weight="900" fill="#00E5FF" font-family="monospace">CERTIFIED NRV OUTPUT</text>
+        <text id="svg-nrv-val" x="40" y="108" font-size="13" font-weight="900" fill="#FFFFFF" font-family="monospace">Rp 17.896.700.000</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- INSPECTOR CARD (INFORMASI DETAIL KOMPONEN YANG DIKLIK) -->
+  <div class="inspector-card" id="inspector">
+    <div class="inspector-text">
+      <h4 id="insp-title">KLIK PADA ELEMEN MESIN UNTUK INSPEKSI AUDIT</h4>
+      <p id="insp-desc">Pilih bagian mesin (Inlet, Cutoff Knife, Sight-Glass, Diverter, atau Reaktor NRV) untuk melihat analisis Chapter 16 Arens.</p>
+    </div>
+    <div class="inspector-val" id="insp-val">STATUS: READY</div>
+  </div>
+
+  <!-- CONTROLS & TELEMETRY DASHBOARD -->
+  <div class="dashboard-grid">
+    <!-- PANEL KONTROL SIMULASI KATUP AUDIT -->
+    <div class="panel">
+      <h3>
+        <span>KONTROL ANOMALI &amp; KATUP JURNAL</span>
+        <span style="color:var(--accent-cyan);">CHAPTER 16 ARENS</span>
+      </h3>
+      <div class="controls-grid">
+        <button class="ctrl-btn active" id="btn-fob" onclick="toggleAnomaly('fob')">
+          <span class="tag">CUTOFF OBJECTIVE (AJE-01)</span>
+          <span class="val">FOB DEST. PURGE</span>
+          <span class="tag">Koreksi: -Rp 1.200.000.000</span>
+        </button>
+
+        <button class="ctrl-btn active" id="btn-cash" onclick="toggleAnomaly('cash')">
+          <span class="tag">TIMING OBJECTIVE (AJE-02)</span>
+          <span class="val">LAGGED CASH BYPASS</span>
+          <span class="tag">Pengalihan: -Rp 800.000.000</span>
+        </button>
+
+        <button class="ctrl-btn active" id="btn-void" onclick="toggleAnomaly('void')">
+          <span class="tag">EXISTENCE OBJECTIVE (AJE-03)</span>
+          <span class="val">FICTITIOUS PURGE</span>
+          <span class="tag">Eliminasi: -Rp 650.000.000</span>
+        </button>
+
+        <button class="ctrl-btn active" id="btn-affiliate" onclick="toggleAnomaly('affiliate')">
+          <span class="tag">CLASSIFICATION (RJE-01)</span>
+          <span class="val">AFFILIATE DIVERTER</span>
+          <span class="tag">Reklasifikasi: -Rp 2.100.000.000</span>
+        </button>
+      </div>
+
+      <div style="margin-top: 14px; font-family: monospace; font-size: 11px;">
+        <label style="color: var(--text-muted); display:flex; justify-content:space-between;">
+          <span>AMBANG BATAS MATERIALITAS (PERFORMANCE MATERIALITY):</span>
+          <span id="mat-display" style="color:var(--accent-gold);">Rp 350.000.000</span>
+        </label>
+        <input type="range" id="mat-slider" min="100" max="600" step="50" value="350" style="width:100%; margin-top:6px;" oninput="updateMateriality(this.value)">
+      </div>
+    </div>
+
+    <!-- PANEL TELEMETRI SALDO WAKTU NYATA -->
+    <div class="panel">
+      <h3>
+        <span>LIVE FINANCIAL TELEMETRY</span>
+        <span id="audit-status" style="color:var(--accent-green);">● OPINI WTP</span>
+      </h3>
+      <div class="telemetry-row">
+        <span class="label">1. SALDO BUKU BESAR BRUTO (INFLOW):</span>
+        <span class="val cyan" id="tel-gross">Rp 24.850.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="label">2. SALAH SAJI PISAH BATAS &amp; FIKTIF:</span>
+        <span class="val red" id="tel-exceptions">-Rp 2.650.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="label">3. REKLASIFIKASI AFILIASI JANGKA PANJANG:</span>
+        <span class="val gold" id="tel-reclass">-Rp 2.100.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="label">4. BEBAN CADANGAN KERUGIAN (ALLOWANCE):</span>
+        <span class="val red" id="tel-allowance">-Rp 2.203.300.000</span>
+      </div>
+      <div class="telemetry-row" style="background:#131a24; padding: 10px; border-radius:4px;">
+        <span class="label" style="color:#FFF;">5. CERTIFIED REALIZABLE VALUE (NRV):</span>
+        <span class="val green" id="tel-nrv">Rp 17.896.700.000</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Domain Model State (Chapter 16 Arens et al.)
+  const state = {
+    gross: 24850000000,
+    fobCutoff: true,      // AJE-01: -1.200.000.000
+    cashLag: true,        // AJE-02: -800.000.000
+    voidFictitious: true, // AJE-03: -650.000.000
+    affiliate: true,      // RJE-01: -2.100.000.000
+    bankruptDebt: 1000000000, // Apotek Prima Pailit
+    generalRate: 0.063,       // Rasio Cadangan Wajar 6.3%
+    materiality: 350000000
+  };
+
+  function formatIDR(num) {
+    return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+  }
+
+  function calculateAudit() {
+    let exceptions = 0;
+    if (state.fobCutoff) exceptions += 1200000000;
+    if (state.cashLag) exceptions += 80000000;
+    if (state.voidFictitious) exceptions += 650000000;
+
+    let reclass = state.affiliate ? 2100000000 : 0;
+    let tradeAR = state.gross - exceptions - reclass;
+
+    // Hitung Kebutuhan Cadangan Wajar
+    let specAllowance = state.bankruptDebt; // Pailit 100%
+    let normalPortofolio = Math.max(0, tradeAR - specAllowance);
+    let generalAllowance = normalPortofolio * state.generalRate;
+    let totalAllowance = specAllowance + generalAllowance;
+
+    let nrv = tradeAR - totalAllowance;
+
+    // Update DOM Telemetri
+    document.getElementById('tel-gross').textContent = formatIDR(state.gross);
+    document.getElementById('tel-exceptions').textContent = '- ' + formatIDR(exceptions);
+    document.getElementById('tel-reclass').textContent = '- ' + formatIDR(reclass);
+    document.getElementById('tel-allowance').textContent = '- ' + formatIDR(totalAllowance);
+    document.getElementById('tel-nrv').textContent = formatIDR(nrv);
+    document.getElementById('svg-nrv-val').textContent = formatIDR(nrv);
+
+    // Evaluasi Opini
+    const totalMisstatement = (state.fobCutoff ? 1200000000 : 0) + 
+                             (state.voidFictitious ? 650000000 : 0) + 
+                             (totalAllowance - 850000000); // Defisit cadangan
+    const statusElem = document.getElementById('audit-status');
+    if (totalMisstatement > state.materiality && (!state.fobCutoff || !state.voidFictitious)) {
+      statusElem.textContent = '● RISIKO SALAH SAJI MATERIAL';
+      statusElem.style.color = 'var(--accent-red)';
+    } else {
+      statusElem.textContent = '● OPINI WAJAR (UNMODIFIED)';
+      statusElem.style.color = 'var(--accent-green)';
+    }
+  }
+
+  function toggleAnomaly(type) {
+    if (type === 'fob') {
+      state.fobCutoff = !state.fobCutoff;
+      document.getElementById('btn-fob').classList.toggle('active', state.fobCutoff);
+      document.getElementById('pipe-fob').style.display = state.fobCutoff ? 'block' : 'none';
+      document.getElementById('cutoff-knife').setAttribute('stroke', state.fobCutoff ? '#FF3B30' : '#485970');
+    } else if (type === 'cash') {
+      state.cashLag = !state.cashLag;
+      document.getElementById('btn-cash').classList.toggle('active', state.cashLag);
+      document.getElementById('pipe-cash').style.display = state.cashLag ? 'block' : 'none';
+    } else if (type === 'void') {
+      state.voidFictitious = !state.voidFictitious;
+      document.getElementById('btn-void').classList.toggle('active', state.voidFictitious);
+      document.getElementById('pipe-void').style.display = state.voidFictitious ? 'block' : 'none';
+    } else if (type === 'affiliate') {
+      state.affiliate = !state.affiliate;
+      document.getElementById('btn-affiliate').classList.toggle('active', state.affiliate);
+      document.getElementById('pipe-affiliate').style.display = state.affiliate ? 'block' : 'none';
+    }
+    calculateAudit();
+  }
+
+  function updateMateriality(val) {
+    state.materiality = val * 1000000;
+    document.getElementById('mat-display').textContent = formatIDR(state.materiality);
+    calculateAudit();
+  }
+
+  // Inspektur Interaktif Komponen
+  function inspect(component) {
+    const title = document.getElementById('insp-title');
+    const desc = document.getElementById('insp-desc');
+    const val = document.getElementById('insp-val');
+
+    switch(component) {
+      case 'tiein':
+        title.textContent = 'INLET HOPPER & DETAIL TIE-IN SIEVE DRUM';
+        desc.textContent = 'Menguji kesesuaian matematis saldo aged trial balance dengan buku besar (General Ledger). Mengeliminasi risiko salah footing dan memastikan populasi sampel konfirmasi valid.';
+        val.textContent = 'GL TIE-IN: ZERO VARIANCE';
+        break;
+      case 'cutoff':
+        title.textContent = 'CUTOFF SLIDING KNIFE-GATE & BYPASS MANIFOLD';
+        desc.textContent = 'AJE-01: Memotong faktur FP-9821 syarat FOB Destination yang baru tiba 4 Jan 2024 (-Rp1,2 M). AJE-02: Mengalihkan penerimaan kas BNI yang terlambat dicatat (-Rp800 Jt).';
+        val.textContent = 'CUTOFF ERROR: MATERIAL';
+        break;
+      case 'vacuum':
+        title.textContent = 'VACUUM SIGHT-GLASS & FICTITIOUS PURGE VENT';
+        desc.textContent = 'Asersi Existence: Menguji saldo Klinik Sehat Bersama tanpa konfirmasi balasan. Karena tidak ada bukti pengiriman (Bill of Lading) dan kas masuk nihil, saldo dihapus penuh (AJE-03).';
+        val.textContent = 'PURGED: Rp 650.000.000';
+        break;
+      case 'diverter':
+        title.textContent = 'BIAXIAL ROTARY DIVERTER VALVE (AFFILIATE)';
+        desc.textContent = 'Asersi Classification: Membelokkan piutang pihak berelasi PT Surya Alkesindo dengan tenor 18 bulan keluar dari aset lancar menuju kelompok piutang non-lancar (RJE-01).';
+        val.textContent = 'RECLASSED: Rp 2.100.000.000';
+        break;
+      case 'nrv':
+        title.textContent = 'HYDROSTATIC RECEPTACLE & ALLOWANCE MANOMETER';
+        desc.textContent = 'Asersi Realizable Value: Menerapkan provisi 100% atas debitur pailit Apotek Prima Sentosa (Rp1 M) dan rasio historis 6,3%. Menutupi defisit cadangan klien sebesar Rp1,353 Miliar (AJE-04).';
+        val.textContent = 'AUDITED NRV: Rp 17.896.700.000';
+        break;
+    }
+  }
+
+  // Inisialisasi awal
+  calculateAudit();
+</script>
+
+</body>
+</html>

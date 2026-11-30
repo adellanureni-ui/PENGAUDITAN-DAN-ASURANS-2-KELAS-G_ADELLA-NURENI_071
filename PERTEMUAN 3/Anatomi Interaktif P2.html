@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Interaktif: Audit Piutang Usaha PT Medika (Chapter 16 Arens)</title>
+  <style>
+    :root {
+      --bg-main: #0B0F15;
+      --panel-bg: #131923;
+      --card-bg: #1B2332;
+      --border-color: #263347;
+      --text-main: #E2E8F0;
+      --text-muted: #8192A8;
+      --cyan: #00E5FF;
+      --gold: #D4A359;
+      --red: #FF3B30;
+      --green: #30D158;
+      --purple: #AF52DE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.5;
+    }
+
+    .wrapper {
+      max-width: 1240px;
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-area h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .title-area p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .doc-badges {
+      display: flex;
+      gap: 8px;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .badge-xlsx { background: rgba(48,209,88,0.15); color: var(--green); border: 1px solid var(--green); }
+    .badge-docx { background: rgba(0,229,255,0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+    .badge-pdf  { background: rgba(255,59,48,0.15); color: var(--red); border: 1px solid var(--red); }
+
+    /* VIEWPORT DISPLAY SVG */
+    .viewport {
+      background: radial-gradient(circle at 50% 45%, #182333 0%, #0d1219 80%);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      display: block;
+      cursor: pointer;
+    }
+
+    .interactive-part {
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .interactive-part:hover {
+      filter: drop-shadow(0 0 8px var(--cyan));
+      opacity: 0.95;
+    }
+
+    .fluid-flow {
+      stroke-dasharray: 8;
+      animation: flowAnim 1.2s linear infinite;
+    }
+    @keyframes flowAnim {
+      from { stroke-dashoffset: 32; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* KARTU PENJELASAN UTAMA (INSPEKTOR) */
+    .inspector-panel {
+      margin-top: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--cyan);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-panel { grid-template-columns: 1fr; }
+    }
+
+    .insp-content h3 {
+      font-size: 15px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .insp-content p {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .insp-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(0,0,0,0.25);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px dashed var(--border-color);
+    }
+
+    .insp-sidebar {
+      border-left: 1px solid var(--border-color);
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .insp-sidebar .val-box {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* DOKUMEN NAVIGATION TABS */
+    .tabs-section {
+      margin-top: 24px;
+    }
+
+    .tabs-header {
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+
+    .tab-pane {
+      display: none;
+      background: #0E131A;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .tab-pane.active { display: block; }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-card {
+      background: #151C26;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 12px;
+    }
+
+    .doc-card h4 {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .doc-card p {
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .doc-card code {
+      background: #0B0E14;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--cyan);
+      font-family: monospace;
+    }
+
+    .highlight-chip {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(212,163,89,0.15);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <div class="title-area">
+      <h1>FIG 01 // ANATOMI INSTRUMEN AUDIT SIKLUS PENJUALAN</h1>
+      <p>Simulasi Integrasi 3 Artefak Dokumen Klien &amp; KAP dengan Metodologi Arens Chapter 16</p>
+    </div>
+    <div class="doc-badges">
+      <span class="badge badge-xlsx">XLSX: KERTAS KERJA B-01 s/d B-05</span>
+      <span class="badge badge-docx">DOCX: PAKET BUKTI TRANSAKSI</span>
+      <span class="badge badge-pdf">PDF: LAPORAN PEMERIKSAAN KAP</span>
+    </div>
+  </header>
+
+  <!-- VIEWPORT ISOMETRIK (APPARATUS MK-16) -->
+  <div class="viewport">
+    <svg viewBox="0 0 960 520" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000" flood-opacity="0.7"/>
+        </filter>
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFE4A0"/>
+          <stop offset="50%" stop-color="#D4A359"/>
+          <stop offset="100%" stop-color="#8A5A18"/>
+        </linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9EADC0"/>
+          <stop offset="50%" stop-color="#556578"/>
+          <stop offset="100%" stop-color="#2D3848"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 1. MEJA & PLAT DASAR BESI (BASE CHASSIS) -->
+      <g filter="url(#shadow)">
+        <!-- Kaki Karet Peredam Getaran -->
+        <ellipse cx="240" cy="420" rx="18" ry="9" fill="#06090D"/>
+        <ellipse cx="720" cy="420" rx="18" ry="9" fill="#06090D"/>
+        <ellipse cx="480" cy="490" rx="22" ry="11" fill="#06090D"/>
+        <ellipse cx="480" cy="330" rx="18" ry="9" fill="#06090D"/>
+
+        <!-- Plat Dasar Baja Padat (Baseplate) -->
+        <path d="M 200 380 L 480 500 L 480 522 L 200 402 Z" fill="#11161F"/>
+        <path d="M 480 500 L 760 380 L 760 402 L 480 522 Z" fill="#1C2430"/>
+        <path d="M 200 380 L 480 260 L 760 380 L 480 500 Z" fill="#161E28" stroke="#2B3747" stroke-width="1.5"/>
+        <path d="M 218 380 L 480 272 L 742 380 L 480 488 Z" fill="none" stroke="#0D1218" stroke-width="3"/>
+        
+        <!-- Pelat Aset Kuningan KAP -->
+        <polygon points="440,504 520,470 520,484 440,518" fill="url(#brass)"/>
+        <text x="445" y="506" transform="rotate(-23 440 504)" font-size="6.5" font-weight="900" fill="#140E04" font-family="monospace">KAP HARYANTO, MOORE &amp; REKAN</text>
+      </g>
+
+      <!-- 2. DUA TIANG PEMANDU & REL MIKROMETER -->
+      <g id="pillars">
+        <path d="M 270 340 L 282 335 L 282 170 L 270 175 Z" fill="url(#steel)"/>
+        <path d="M 678 335 L 690 340 L 690 175 L 678 170 Z" fill="url(#steel)"/>
+        <!-- Cross-Rail Rel Transversal Vernier -->
+        <path d="M 270 180 L 690 180 L 690 194 L 270 194 Z" fill="#283342" stroke="#48596F" stroke-width="1"/>
+        <line x1="320" y1="182" x2="320" y2="188" stroke="#00E5FF" stroke-width="1.5"/>
+        <line x1="480" y1="182" x2="480" y2="188" stroke="#00E5FF" stroke-width="1.5"/>
+        <line x1="640" y1="182" x2="640" y2="188" stroke="#00E5FF" stroke-width="1.5"/>
+      </g>
+
+      <!-- 3. INLET CORONG BRUTO & DRUM TIE-IN (DOC 1: EXCEL SHEET B-01/B-02) -->
+      <g id="part-tiein" class="interactive-part" onclick="showAuditDetail('tiein')">
+        <polygon points="290,90 370,70 350,150 310,160" fill="url(#steel)" stroke="#1F2633"/>
+        <ellipse cx="330" cy="80" rx="40" ry="14" fill="#3B495A" stroke="#66788F" stroke-width="1.5"/>
+        <ellipse cx="330" cy="80" rx="32" ry="9" fill="#00E5FF" fill-opacity="0.3"/>
+        <text x="330" y="60" text-anchor="middle" font-size="9" font-weight="800" fill="#8898AA" font-family="monospace">INFLOW: BUKU BESAR</text>
+        <text x="330" y="48" text-anchor="middle" font-size="11" font-weight="900" fill="#00E5FF" font-family="monospace">Rp 24.850.000.000</text>
+
+        <!-- Silinder Filter Tie-In -->
+        <rect x="305" y="160" width="50" height="45" rx="3" fill="#18202B" stroke="#00E5FF" stroke-width="1.5"/>
+        <line x1="310" y1="172" x2="350" y2="172" stroke="#3D4E63" stroke-dasharray="3,2"/>
+        <line x1="310" y1="182" x2="350" y2="182" stroke="#3D4E63" stroke-dasharray="3,2"/>
+        <line x1="310" y1="192" x2="350" y2="192" stroke="#3D4E63" stroke-dasharray="3,2"/>
+        <!-- Dial Gauge Indikator -->
+        <circle cx="365" cy="175" r="13" fill="#0D1219" stroke="url(#brass)" stroke-width="1.5"/>
+        <circle cx="365" cy="175" r="1.5" fill="#FFF"/>
+        <line x1="365" y1="175" x2="372" y2="170" stroke="#00E5FF" stroke-width="1.5"/>
+      </g>
+
+      <!-- PIPA ALIRAN UTAMA -->
+      <path d="M 330 205 L 330 250 L 400 280" fill="none" stroke="#253040" stroke-width="12" stroke-linecap="round"/>
+      <path class="fluid-flow" d="M 330 205 L 330 250 L 400 280" fill="none" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- 4. CUTOFF KNIFE-GATE & CASH BYPASS (DOC 2: FAKTUR, BL-8841, BANK BNI) -->
+      <g id="part-cutoff" class="interactive-part" onclick="showAuditDetail('cutoff')">
+        <polygon points="390,250 450,225 450,290 390,315" fill="#202936" stroke="#435266" stroke-width="1.5"/>
+        <line x1="400" y1="265" x2="440" y2="248" stroke="#FF3B30" stroke-width="4"/>
+        <ellipse cx="420" cy="230" rx="13" ry="6" fill="url(#brass)"/>
+        
+        <!-- Ejeksi FOB Destination (AJE-01: -1,2 M) -->
+        <path d="M 400 295 L 350 320 L 350 365" fill="none" stroke="#FF3B30" stroke-width="3" stroke-dasharray="4,2"/>
+        <polygon points="345,362 355,362 350,372" fill="#FF3B30"/>
+        <text x="335" y="335" font-size="7.5" font-weight="800" fill="#FF3B30" text-anchor="end" font-family="monospace">AJE-01: FOB DEST (-1.2M)</text>
+
+        <!-- Bypass Kas Masuk BNI (AJE-02: -800 Jt) -->
+        <path d="M 440 260 L 490 235 L 515 235" fill="none" stroke="#00E5FF" stroke-width="3"/>
+        <circle cx="520" cy="235" r="4.5" fill="#0D1219" stroke="#00E5FF" stroke-width="1.5"/>
+        <text x="530" y="238" font-size="7.5" font-weight="800" fill="#00E5FF" font-family="monospace">AJE-02: KAS BNI (+800JT)</text>
+      </g>
+
+      <!-- PIPA MENUJU SIGHT-GLASS -->
+      <path d="M 450 270 L 500 295" fill="none" stroke="#253040" stroke-width="10" stroke-linecap="round"/>
+      <path class="fluid-flow" d="M 450 270 L 500 295" fill="none" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- 5. SIGHT-GLASS VAKUM INSPEKSI KEBERADAAN (DOC 2: MEMORANDUM KLINIK SEHAT) -->
+      <g id="part-vacuum" class="interactive-part" onclick="showAuditDetail('vacuum')" transform="translate(500, 270)">
+        <rect x="-13" y="-25" width="26" height="35" rx="3" fill="#0D141E" fill-opacity="0.8" stroke="#48596F" stroke-width="1.5"/>
+        <ellipse cx="0" cy="-25" rx="13" ry="4.5" fill="url(#steel)"/>
+        <ellipse cx="0" cy="10" rx="13" ry="4.5" fill="url(#steel)"/>
+        <!-- Tanda Hampa Fiktif -->
+        <circle cx="0" cy="-7" r="6" fill="#FF3B30" fill-opacity="0.3"/>
+        <text x="0" y="-4" text-anchor="middle" font-size="8" font-weight="900" fill="#FF3B30" font-family="monospace">∅</text>
+        <path d="M 0 11 L 0 45 L 25 58" fill="none" stroke="#FF3B30" stroke-width="2.5" stroke-dasharray="3,2"/>
+        <text x="32" y="58" font-size="7.5" font-weight="800" fill="#FF3B30" font-family="monospace">AJE-03: FIKTIF (-650JT)</text>
+      </g>
+
+      <!-- 6. ROTARY DIVERTER AFILIASI (DOC 2: PERJANJIAN CICILAN PT SURYA) -->
+      <g id="part-diverter" class="interactive-part" onclick="showAuditDetail('diverter')" transform="translate(560, 225)">
+        <circle cx="0" cy="0" r="15" fill="#18202B" stroke="#435266" stroke-width="1.5"/>
+        <line x1="-9" y1="-9" x2="9" y2="9" stroke="url(#brass)" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 9 9 L 35 25" fill="none" stroke="#D4A359" stroke-width="3"/>
+        <rect x="35" y="16" width="18" height="26" rx="2" fill="#111720" stroke="#D4A359" stroke-width="1.5"/>
+        <text x="58" y="26" font-size="7.5" font-weight="800" fill="#D4A359" font-family="monospace">RJE-01: NON-CURRENT</text>
+        <text x="58" y="36" font-size="7" fill="#8192A8" font-family="monospace">PT SURYA (-2.1M)</text>
+      </g>
+
+      <!-- 7. REAKTOR KUARSA NRV & MANOMETER EVALUASI CADANGAN (DOC 1 & DOC 3: OPINI AUDIT) -->
+      <g id="part-nrv" class="interactive-part" onclick="showAuditDetail('nrv')" transform="translate(610, 280)">
+        <!-- Tabung Bejana Tekan Kaca Kuarsa -->
+        <path d="M -24 -90 L 24 -112 L 24 16 L -24 38 Z" fill="#0C1724" fill-opacity="0.85" stroke="#00E5FF" stroke-width="1.8"/>
+        <!-- Kolom Cairan Bersih Terverifikasi -->
+        <path d="M -20 -35 L 20 -54 L 20 12 L -20 31 Z" fill="#00E5FF" fill-opacity="0.35"/>
+        
+        <!-- Piston Pemberat Beban Cadangan (AJE-04) -->
+        <polygon points="-22,-45 22,-66 22,-52 -22,-31" fill="url(#steel)" stroke="#778CA2"/>
+        <path d="M 0 -66 Q -5 -71 0 -76 Q 5 -81 0 -86 Q -5 -91 0 -96" fill="none" stroke="#D4A359" stroke-width="2"/>
+        <circle cx="20" cy="-59" r="4.5" fill="#FF3B30" stroke="#FFF" stroke-width="0.8"/>
+
+        <!-- Manometer Raksa Diferensial -->
+        <g transform="translate(38, -80)">
+          <rect x="-5" y="0" width="10" height="52" rx="2" fill="#090D14" stroke="#2B3747" stroke-width="1"/>
+          <line x1="-2" y1="44" x2="-2" y2="30" stroke="#FF3B30" stroke-width="2" stroke-linecap="round"/>
+          <line x1="2" y1="44" x2="2" y2="10" stroke="#00E5FF" stroke-width="2" stroke-linecap="round"/>
+          <text x="10" y="16" font-size="6.5" font-weight="800" fill="#00E5FF" font-family="monospace">CADANGAN: 6.3%</text>
+          <text x="10" y="32" font-size="6.5" font-weight="800" fill="#FF3B30" font-family="monospace">DEFISIT:</text>
+          <text x="10" y="41" font-size="7" font-weight="900" fill="#FF3B30" font-family="monospace">-1.353M</text>
+        </g>
+
+        <!-- Corong Pelepasan Output Bersih -->
+        <path d="M 0 34 L 0 65 L 20 75" fill="none" stroke="url(#steel)" stroke-width="7" stroke-linecap="round"/>
+        <path class="fluid-flow" d="M 0 34 L 0 65 L 20 75" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="18,71 28,78 21,84" fill="#00E5FF"/>
+
+        <text x="35" y="80" font-size="9.5" font-weight="900" fill="#00E5FF" font-family="monospace">CERTIFIED NRV OUTPUT</text>
+        <text x="35" y="93" font-size="12" font-weight="900" fill="#FFFFFF" font-family="monospace">Rp 17.896.700.000</text>
+        <text x="35" y="103" font-size="7.5" fill="#8192A8" font-family="monospace">STATUS: OPINI WTP DITERBITKAN</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- INSPEKTOR INTERAKTIF DINAMIS (KORELASI 3 DOKUMEN & BAB 16 ARENS) -->
+  <div class="inspector-panel" id="inspector">
+    <div class="insp-content">
+      <h3 id="insp-title">
+        <span id="insp-tag" class="badge badge-xlsx">DOC 1: EXCEL B-01</span>
+        <span id="insp-heading">1. DETAIL TIE-IN: INLET HOPPER &amp; SIEVE DRUM</span>
+      </h3>
+      <p id="insp-desc">
+        Auditor menjumlahkan ulang seluruh kolom daftar umur piutang (footing) dan mencocokkannya ke Buku Besar Akun 11200. Ini membuktikan bahwa populasi yang diuji tidak memiliki kesalahan matematis sebelum prosedur audit lainnya dilakukan.
+      </p>
+      <div class="insp-meta" id="insp-meta">
+        <strong>Rujukan Dokumen:</strong> File Excel <code>Sheet 'Lead Schedule &amp; FS'</code> dan <code>Sheet 'Daftar Umur Piutang (B-02)'</code>.<br>
+        <strong>Bab 16 Arens:</strong> <em>Detail Tie-In Objective</em> – Accounts receivable in the aged trial balance agree with related master file amounts, and the total is correctly added and agrees with the general ledger.
+      </div>
+    </div>
+    <div class="insp-sidebar">
+      <div>KODE AKUN BUKU BESAR:</div>
+      <div class="val-box" id="insp-account">No. 11200 (Piutang Usaha)</div>
+      <div style="margin-top:4px;">NILAI MONETER YANG DIUJI:</div>
+      <div class="val-box" style="color:var(--cyan);" id="insp-value">Rp 24.850.000.000</div>
+      <div style="margin-top:4px;">DAMPAK KOREKSI AUDIT:</div>
+      <div class="val-box" style="color:var(--green);" id="insp-action">Δ = 0 (Tie-In Terbukti Klop)</div>
+    </div>
+  </div>
+
+  <!-- PENJELAS TABS KETIGA DOKUMEN (DOCUMENT EXPLORER) -->
+  <div class="tabs-section">
+    <div class="tabs-header">
+      <button class="tab-btn active" onclick="switchDocTab('tab-xlsx')">📊 Dokumen 1: Excel Kertas Kerja Audit</button>
+      <button class="tab-btn" onclick="switchDocTab('tab-docx')">📑 Dokumen 2: Word Bukti Sumber &amp; Konfirmasi</button>
+      <button class="tab-btn" onclick="switchDocTab('tab-pdf')">📋 Dokumen 3: PDF Laporan Pemeriksaan KAP</button>
+    </div>
+
+    <!-- PANE 1: KERTAS KERJA EXCEL -->
+    <div class="tab-pane active" id="tab-xlsx">
+      <div class="doc-grid">
+        <div class="doc-card">
+          <h4>Lead Schedule (Indeks B-01) <span class="badge badge-xlsx">Sheet 1</span></h4>
+          <p>Kertas kerja induk yang merangkum saldo awal piutang klien (Rp24,85 M), seluruh usulan penyesuaian (AJE), dan menghasilkan saldo final per audit sebesar Rp20,10 Miliar.</p>
+          <code>Tujuan Arens: Detail Tie-In &amp; Presentation</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Baseplate &amp; Inlet</div>
+        </div>
+        <div class="doc-card">
+          <h4>Daftar Umur Piutang (Indeks B-02) <span class="badge badge-xlsx">Sheet 5</span></h4>
+          <p>Tabel stratifikasi umur saldo 126 pelanggan (0–30, 31–60, 61–90, &gt;90 hari). Digunakan untuk menentukan sampel konfirmasi dan menghitung persentase cadangan kerugian.</p>
+          <code>Tujuan Arens: Accuracy &amp; Realizable Value</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Sieve Drum Mesh</div>
+        </div>
+        <div class="doc-card">
+          <h4>Uji Pisah Batas (Indeks B-04) <span class="badge badge-xlsx">Sheet 6</span></h4>
+          <p>Pemeriksaan faktur penjualan dan penerimaan kas 5 hari sebelum dan sesudah 31 Desember untuk memastikan transaksi dicatat pada periode yang benar.</p>
+          <code>Tujuan Arens: Cutoff &amp; Timing</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Cutoff Knife-Gate</div>
+        </div>
+        <div class="doc-card">
+          <h4>Evaluasi Cadangan (Indeks B-05) <span class="badge badge-xlsx">Sheet 7</span></h4>
+          <p>Analisis kecukupan akun Cadangan Kerugian Piutang No. 11250, membuktikan kekurangan cadangan klien sebesar Rp1.353.300.000 akibat debitur pailit dan rasio wajar 6,3%.</p>
+          <code>Tujuan Arens: Realizable Value Objective</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Manometer &amp; Piston NRV</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 2: PAKET BUKTI TRANSAKSI WORD -->
+    <div class="tab-pane" id="tab-docx">
+      <div class="doc-grid">
+        <div class="doc-card">
+          <h4>Faktur FP-9821 &amp; Surat Jalan BL-8841 <span class="badge badge-docx">Bagian I</span></h4>
+          <p>Faktur penjualan Rp1,2 Miliar ke RS Harapan Sehat tertanggal 30 Des 2023 dengan syarat <strong>FOB Destination</strong>. Surat jalan membuktikan barang baru tiba 4 Januari 2024.</p>
+          <code>Jurnal Terbit: AJE-01 (Koreksi Penjualan Prematur)</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Ejeksi Katup Potong (Merah)</div>
+        </div>
+        <div class="doc-card">
+          <h4>Rekening Koran Bank BNI <span class="badge badge-docx">Bagian II</span></h4>
+          <p>Bukti bank menunjukkan transfer Rp800 Juta dari PT Global Medika sudah masuk kas tanggal 30 Des 2023, namun kasir baru mencatatnya 3 Januari 2024 (Holding Open).</p>
+          <code>Jurnal Terbit: AJE-02 (Koreksi Kas Masuk Tertunda)</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Pipa Bypass Biru ke Bank</div>
+        </div>
+        <div class="doc-card">
+          <h4>Berita Acara Konfirmasi Klinik Sehat <span class="badge badge-docx">Bagian III</span></h4>
+          <p>Pelanggan tidak merespons konfirmasi. Pengujian alternatif membuktikan kas tidak pernah masuk dan surat jalan fisik tidak ditemukan (Piutang Fiktif Rp650 Juta).</p>
+          <code>Jurnal Terbit: AJE-03 (Eliminasi Piutang Fiktif)</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Sight-Glass Vakum Hampa</div>
+        </div>
+        <div class="doc-card">
+          <h4>Putusan Pailit &amp; Konfirmasi Bank Mandiri <span class="badge badge-docx">Bagian IV</span></h4>
+          <p>Salinan putusan PN Niaga No. 42 atas pailitnya Apotek Prima Sentosa (Rp1 M), serta surat Bank Mandiri atas jaminan fidusia piutang lancar Rp5 Miliar.</p>
+          <code>Jurnal: AJE-04 &amp; Pengungkapan CALK Agunan</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Cakram Pecah &amp; Bejana NRV</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 3: LAPORAN AUDIT KAP PDF -->
+    <div class="tab-pane" id="tab-pdf">
+      <div class="doc-grid">
+        <div class="doc-card">
+          <h4>Memorandum Eksekutif Audit <span class="badge badge-pdf">Halaman 1</span></h4>
+          <p>Menetapkan <em>Performance Materiality</em> sebesar Rp350.000.000 dan merangkum akumulasi salah saji yang menuntut penyesuaian pembukuan sebelum opini diterbitkan.</p>
+          <code>Rujukan Arens: Bab 16 Fase III - Tahap Penyelesaian</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Batas Skala Rel Vernier</div>
+        </div>
+        <div class="doc-card">
+          <h4>Daftar Jurnal Penyesuaian (AJE-01 s/d AJE-04) <span class="badge badge-pdf">Halaman 2</span></h4>
+          <p>Instruksi debet/kredit resmi kepada manajemen klien yang menurunkan laba bersih sebelum pajak sebesar Rp3.203.300.000 dan mengoreksi piutang lancar bersih Rp4,75 Miliar.</p>
+          <code>Dampak: Memulihkan Kewajaran Laporan Keuangan</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Aliran Fluida Tersaring</div>
+        </div>
+        <div class="doc-card">
+          <h4>Jurnal Reklasifikasi Afiliasi (RJE-01) <span class="badge badge-pdf">Halaman 2</span></h4>
+          <p>Pemindahan piutang PT Surya Alkesindo (tenor cicilan 18 bulan) sebesar Rp2.100.000.000 keluar dari aset lancar ke kelompok Piutang Afiliasi Jangka Panjang.</p>
+          <code>Tujuan Arens: Classification Objective</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Katup Putar Diverter (Kuningan)</div>
+        </div>
+        <div class="doc-card">
+          <h4>Rekomendasi Pengendalian Internal <span class="badge badge-pdf">Halaman 3</span></h4>
+          <p>KAP mewajibkan otomatisasi <em>Three-Way Matching</em> di ERP MedikaCore untuk pengiriman FOB Destination dan rekonsiliasi mutasi bank harian secara otomatis.</p>
+          <code>Tujuan Arens: Menghilangkan Celah Salah Saji Masa Depan</code>
+          <div class="highlight-chip">Terkait Bagian Mesin: Corong Pengeluaran NRV Bersih</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Database Detail Komponen Anatomi (Memetakan 3 Dokumen & Bab 16 Arens)
+  const auditDetails = {
+    tiein: {
+      tag: "DOC 1: EXCEL B-01 & B-02",
+      tagClass: "badge-xlsx",
+      title: "1. DETAIL TIE-IN: INLET HOPPER & SIEVE DRUM",
+      desc: "Auditor menjumlahkan ulang seluruh kolom daftar umur piutang (footing) dan mencocokkannya ke Buku Besar Akun 11200. Prosedur ini memastikan bahwa populasi saldo piutang yang diuji tidak mengandung kesalahan hitung matematis sebelum sampel konfirmasi dipilih.",
+      meta: "<strong>Rujukan Dokumen:</strong> File Excel <code>Sheet 'Lead Schedule & FS'</code> dan <code>Sheet 'Daftar Umur Piutang (B-02)'</code>.<br><strong>Bab 16 Arens:</strong> <em>Detail Tie-In Objective</em> – Total piutang di daftar umur harus klop dengan buku besar dan subledger.",
+      account: "No. 11200 (Piutang Usaha)",
+      value: "Rp 24.850.000.000",
+      action: "Δ = 0 (Tie-In Terbukti Klop)"
+    },
+    cutoff: {
+      tag: "DOC 2: BUKTI TRANSAKSI (WORD)",
+      tagClass: "badge-docx",
+      title: "2. CUTOFF & TIMING: KATUP PEMOTONG FOB & BYPASS KAS BNI",
+      desc: "AJE-01 memotong Faktur FP-9821 (-Rp1,2 M) ke RS Harapan Sehat karena syarat pengiriman adalah FOB Destination dan barang baru diterima 4 Januari 2024. AJE-02 menyedot pembayaran kas Rp800 Juta dari PT Global Medika yang sudah masuk rekening BNI pada 30 Desember 2023 namun terlambat dibukukan kasir.",
+      meta: "<strong>Rujukan Dokumen:</strong> Word <code>Bagian I (Faktur FP-9821, Surat Jalan BL-8841)</code> &amp; <code>Bagian II (Rekening Koran BNI)</code>.<br><strong>Bab 16 Arens:</strong> <em>Cutoff Objective</em> – Transaksi penjualan dan penerimaan kas wajib dicatat pada periode akuntansi yang tepat.",
+      account: "AJE-01 & AJE-02 (Sales & Cash Cutoff)",
+      value: "Rp 1.200.000.000 & Rp 800.000.000",
+      action: "Terkoreksi ke Periode Sebenarnya"
+    },
+    vacuum: {
+      tag: "DOC 2: BERITA ACARA AUDIT (WORD)",
+      tagClass: "badge-docx",
+      title: "3. EXISTENCE: SIGHT-GLASS VAKUM & EJEKSI PIUTANG FIKTIF",
+      desc: "Pengujian saldo Klinik Sehat Bersama (Rp650 Juta) yang tidak menjawab konfirmasi. Prosedur alternatif membuktikan tidak ada uang kas yang masuk setelah akhir tahun dan staf gudang tidak dapat menunjukkan surat jalan bertanda tangan penerima, membuktikan transaksi tidak pernah terjadi (fiktif).",
+      meta: "<strong>Rujukan Dokumen:</strong> Word <code>Bagian III (Berita Acara Memorandum Prosedur Alternatif Indeks B-03/3)</code>.<br><strong>Bab 16 Arens:</strong> <em>Existence Objective</em> – Piutang usaha yang tercatat benar-benar ada pada tanggal neraca.",
+      account: "AJE-03 (Penghapusan Piutang Fiktif)",
+      value: "Rp 650.000.000",
+      action: "Dieliminasi Penuh 100%"
+    },
+    diverter: {
+      tag: "DOC 2 & DOC 3 (WORD & PDF)",
+      tagClass: "badge-pdf",
+      title: "4. CLASSIFICATION: KATUP PUTAR PENGALIH PIUTANG AFILIASI",
+      desc: "Membelokkan piutang PT Surya Alkesindo sebesar Rp2,1 Miliar keluar dari aset lancar. Karena memiliki hubungan istimewa (40% saham dimiliki Direktur Utama) dan jangka waktu cicilan 18 bulan, saldo wajib direklasifikasi ke Aset Tidak Lancar dan diungkapkan dalam Catatan Laporan Keuangan.",
+      meta: "<strong>Rujukan Dokumen:</strong> Word <code>Bagian IV (Perjanjian Cicilan 18 Bulan)</code> &amp; PDF <code>Halaman 2 (Jurnal RJE-01)</code>.<br><strong>Bab 16 Arens:</strong> <em>Classification Objective</em> – Piutang disajikan pada akun yang tepat dan dipisahkan dari pihak berelasi.",
+      account: "RJE-01 (Reklasifikasi Akun 12100)",
+      value: "Rp 2.100.000.000",
+      action: "Direklasifikasi ke Non-Lancar"
+    },
+    nrv: {
+      tag: "DOC 1 & DOC 3 (EXCEL & PDF)",
+      tagClass: "badge-pdf",
+      title: "5. REALIZABLE VALUE: BEJANA TEKAN NRV & MANOMETER CADANGAN",
+      desc: "Menyesuaikan kekurangan cadangan kerugian piutang klien sebesar Rp1.353.300.000 akibat peristiwa kepailitan Apotek Prima Sentosa (penyisihan spesifik Rp1 M) dan penerapan rasio kerugian wajar 6,3%. Menghasilkan saldo akhir piutang bersih bersertifikasi (NRV) sebesar Rp17.896.700.000.",
+      meta: "<strong>Rujukan Dokumen:</strong> Excel <code>Sheet 'Evaluasi Cadangan (B-05)'</code> &amp; PDF <code>Halaman 1 & 2 (Opini Wajar Tanpa Pengecualian)</code>.<br><strong>Bab 16 Arens:</strong> <em>Realizable Value Objective</em> – Piutang usaha disajikan pada nilai realisasi kas bersih yang dapat ditagih.",
+      account: "AJE-04 (Beban Kerugian Piutang)",
+      value: "Rp 1.353.300.000 (Defisit)",
+      action: "NRV Bersih: Rp 17.896.700.000"
+    }
+  };
+
+  function showAuditDetail(key) {
+    const data = auditDetails[key];
+    if (!data) return;
+
+    const tagElem = document.getElementById('insp-tag');
+    tagElem.textContent = data.tag;
+    tagElem.className = 'badge ' + data.tagClass;
+
+    document.getElementById('insp-heading').textContent = data.title;
+    document.getElementById('insp-desc').innerHTML = data.desc;
+    document.getElementById('insp-meta').innerHTML = data.meta;
+    document.getElementById('insp-account').textContent = data.account;
+    document.getElementById('insp-value').textContent = data.value;
+    document.getElementById('insp-action').textContent = data.action;
+  }
+
+  function switchDocTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+    event.target.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+</script>
+
+</body>
+</html>

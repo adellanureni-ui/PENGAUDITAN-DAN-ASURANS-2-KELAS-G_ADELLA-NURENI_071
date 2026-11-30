@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buku Hidup 3D: Praktik Audit Piutang Usaha PT Medika (Chapter 16 Arens)</title>
+  <style>
+    :root {
+      --paper-cream: #FCFAF5;
+      --paper-darker: #F2E9DC;
+      --paper-line: #E5DAC7;
+      --ink-main: #2C241D;
+      --ink-muted: #6B5E51;
+      --audit-red: #D32F2F;
+      --audit-blue: #1565C0;
+      --audit-green: #2E7D32;
+      --audit-gold: #C67D00;
+      --wood-table: #341D11;
+      --book-cover: #4E2A18;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 50% 50%, #422616 0%, #180D07 100%);
+      color: var(--ink-main);
+      font-family: 'Georgia', 'Palatino', serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* TOP TOOLBAR */
+    .toolbar {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      color: #F8F4EB;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .book-tag {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #E8C89A;
+    }
+
+    .tool-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFF;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tool:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn-tool.active {
+      background: var(--audit-red);
+      border-color: #FFA29A;
+    }
+
+    /* PANGGUNG 3D BUKU */
+    .stage {
+      perspective: 2200px;
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .book {
+      width: 1100px;
+      height: 660px;
+      background: var(--paper-cream);
+      border-radius: 14px;
+      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), inset 0 0 50px rgba(0, 0, 0, 0.08);
+      position: relative;
+      display: flex;
+      border: 12px solid var(--book-cover);
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    /* LIPATAN TENGAH (SPINE) */
+    .spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 46px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, 
+        rgba(0,0,0,0.2) 0%, 
+        rgba(0,0,0,0.02) 20%, 
+        rgba(0,0,0,0.28) 50%, 
+        rgba(0,0,0,0.02) 80%, 
+        rgba(0,0,0,0.2) 100%);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* HALAMAN BUKU (FACING PAGES) */
+    .page {
+      width: 50%;
+      height: 100%;
+      padding: 32px 38px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .page-left {
+      border-right: 1px solid rgba(0,0,0,0.08);
+      background: linear-gradient(to right, var(--paper-cream) 92%, var(--paper-darker) 100%);
+    }
+
+    .page-right {
+      border-left: 1px solid rgba(0,0,0,0.08);
+      background: linear-gradient(to left, var(--paper-cream) 92%, var(--paper-darker) 100%);
+      perspective: 1000px;
+    }
+
+    /* ELEMEN TEKS & TIPOGRAFI */
+    .chap-badge {
+      font-size: 11px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--audit-gold);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    h2.title {
+      font-size: 20px;
+      color: #382214;
+      margin-bottom: 12px;
+      line-height: 1.3;
+      border-bottom: 2px solid var(--paper-line);
+      padding-bottom: 6px;
+    }
+
+    p.prose {
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      color: #38302A;
+      text-align: justify;
+    }
+
+    /* KARTU CATATAN PENSIL / STICKY NOTE */
+    .sticky-box {
+      background: #FFF9C4;
+      border: 1px solid #FBC02D;
+      padding: 12px 14px;
+      border-radius: 4px;
+      margin: 12px 0;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.06);
+      transform: rotate(-0.5deg);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #5D4037;
+    }
+
+    .sticky-box::before {
+      content: "📌 KAIDAH AUDIT ARENS (BAB 16):";
+      display: block;
+      font-weight: bold;
+      color: #E65100;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-family: sans-serif;
+    }
+
+    /* LIFT-THE-FLAP (TEBAK DULU) */
+    .flap {
+      background: #FFFFFF;
+      border: 2px dashed #C8BC9F;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.25s ease;
+    }
+
+    .flap:hover {
+      border-color: var(--audit-blue);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .flap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--audit-blue);
+      font-family: sans-serif;
+    }
+
+    .flap-q {
+      font-size: 13px;
+      margin-top: 6px;
+      font-style: italic;
+      color: #2F3740;
+    }
+
+    .flap-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #ECE7D5;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #1B5E20;
+      display: none;
+      animation: flapOpen 0.3s ease forwards;
+    }
+
+    .flap.open {
+      border-style: solid;
+      border-color: #81C784;
+      background: #F1F8E9;
+    }
+
+    .flap.open .flap-body { display: block; }
+
+    @keyframes flapOpen {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* POP-UP 3D CONTAINER (KANAN) */
+    .pop-box {
+      width: 100%;
+      height: 310px;
+      background: linear-gradient(135deg, #F6F0EC 0%, #E9DFD3 100%);
+      border: 1px solid #D6C7B2;
+      border-radius: 10px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 3px 12px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.1);
+      margin-bottom: 14px;
+      overflow: hidden;
+      perspective: 900px;
+    }
+
+    .pop-layer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform: rotateX(14deg) rotateY(-6deg);
+      transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* KONTROL SIMULASI INTERAKTIF */
+    .ctrl-box {
+      background: #FFFFFF;
+      border: 1px solid #DDD1BF;
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .ctrl-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #4A3E31;
+    }
+
+    .slider {
+      width: 100%;
+      accent-color: var(--audit-blue);
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-act {
+      background: #F4ECE1;
+      border: 1px solid #C4B59D;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #3E2F20;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-act:hover {
+      background: #E8DCCB;
+    }
+
+    .btn-act.active {
+      background: var(--audit-blue);
+      color: #FFF;
+      border-color: var(--audit-blue);
+    }
+
+    .readout {
+      margin-top: 10px;
+      background: #2B231B;
+      color: #FFF;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: monospace;
+      font-size: 11.5px;
+    }
+
+    .readout-val {
+      font-weight: 900;
+      color: #64FFDA;
+    }
+
+    /* NAVIGASI BAWAH */
+    .nav-bar {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #E8C89A;
+    }
+
+    .btn-page {
+      background: #C67D00;
+      color: #FFF;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+    }
+
+    .btn-page:hover {
+      background: #E08E00;
+      transform: translateY(-1px);
+    }
+
+    .btn-page:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dot.active {
+      background: #64FFDA;
+      transform: scale(1.25);
+    }
+
+    /* TEACHER SMARTBOARD MODE */
+    body.teacher-mode {
+      padding: 0;
+      background: #11161E;
+    }
+
+    body.teacher-mode .toolbar,
+    body.teacher-mode .nav-bar {
+      max-width: 96%;
+    }
+
+    body.teacher-mode .book {
+      width: 97vw;
+      height: 89vh;
+      border-width: 6px;
+    }
+
+    body.teacher-mode .pop-box {
+      height: 480px;
+    }
+
+    /* KARTU KUIS & EVALUASI */
+    .quiz-item {
+      background: #FFF;
+      border: 1px solid #D6C7B2;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q {
+      font-size: 13px;
+      font-weight: 700;
+      color: #382214;
+      margin-bottom: 8px;
+    }
+
+    .quiz-opt {
+      padding: 7px 10px;
+      border: 1px solid #D6C7B2;
+      border-radius: 5px;
+      background: #FDFBF7;
+      font-size: 11.5px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      transition: all 0.2s;
+    }
+
+    .quiz-opt:hover { background: #F3ECE0; }
+
+    .quiz-opt.correct {
+      background: #E8F5E9;
+      border-color: #4CAF50;
+      color: #2E7D32;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: #FFEBEE;
+      border-color: #F44336;
+      color: #C62828;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BAR NAVIGASI ATAS -->
+  <div class="toolbar">
+    <div class="book-tag">
+      📖 LIVING BOOK AUDIT: SIKLUS PENJUALAN &amp; PENAGIHAN (ARENS CH-16)
+    </div>
+    <div class="tool-btns">
+      <button class="btn-tool" id="btn-audio" onclick="toggleAudio()">
+        🔊 <span id="audio-lbl">Suara Kertas: Aktif</span>
+      </button>
+      <button class="btn-tool" id="btn-teacher" onclick="toggleTeacher()">
+        🖥️ Mode Pengajar (Smartboard)
+      </button>
+    </div>
+  </div>
+
+  <!-- PANGGUNG BUKU 3D INTERAKTIF -->
+  <div class="stage">
+    <div class="book" id="book-element">
+      <div class="spine"></div>
+
+      <!-- ==================== BAB 1: DETAIL TIE-IN & FOOTING ==================== -->
+      <div class="book-chapter" id="chap-1" style="display: flex; width: 100%; height: 100%;">
+        <div class="page page-left">
+          <div class="chap-badge">BAB 1 // FONDASI AUDIT PIUTANG</div>
+          <h2 class="title">Misteri Saldo Rp 24,85 Miliar &amp; Uji Detail Tie-In</h2>
+          <p class="prose">
+            Buku besar <em>(General Ledger)</em> PT Medika Nusantara Prima per 31 Desember 2023 menyajikan saldo Piutang Usaha sebesar <strong>Rp 24.850.000.000</strong>. Langkah pertama auditor sebelum menguji faktur adalah memastikan bahwa angka kontrol ini klop dengan rincian 126 saldo pelanggan di buku pembantu <em>(Subledger)</em>.
+          </p>
+          <p class="prose">
+            Sesuai <strong>Chapter 16 Arens</strong>, tujuan audit <em>Detail Tie-In</em> menuntut auditor menjumlahkan ulang vertikal <em>(footing)</em> dan horizontal <em>(cross-footing)</em> seluruh kolom daftar umur piutang serta mencocokkannya ke neraca saldo.
+          </p>
+
+          <div class="sticky-box">
+            Kertas kerja Excel <strong>Lead Schedule (B-01)</strong> dan <strong>Daftar Umur Piutang (B-02)</strong> berfungsi memastikan populasi audit bebas dari salah hitung sebelum sampel surat konfirmasi ditarik.
+          </div>
+
+          <div class="flap" onclick="toggleFlap(this)">
+            <div class="flap-head">
+              <span>🔍 TEBAK DULU (LIFT THE FLAP)</span>
+              <span style="font-size:10px; background:#E3F2FD; padding:2px 6px; border-radius:8px;">Mitos vs Fakta</span>
+            </div>
+            <div class="flap-q">
+              "Jika saldo buku besar sudah persis sama dengan subledger, apakah piutang dijamin pasti bebas dari salah saji?"
+            </div>
+            <div class="flap-body">
+              <strong>JAWABAN: TIDAK SAMA SEKALI!</strong><br>
+              Uji <em>Detail Tie-In</em> hanya membuktikan kebenaran kalkulasi matematis internal klien. Saldo tersebut bisa saja memuat piutang fiktif, penjualan prematur, atau debiturnya sudah bangkrut. Karena itu, auditor wajib melanjutkan ke 8 tujuan audit saldo lainnya!
+            </div>
+          </div>
+        </div>
+
+        <div class="page page-right">
+          <div class="pop-box">
+            <div class="pop-layer">
+              <svg viewBox="0 0 440 240" width="400" height="220">
+                <g transform="translate(30, 20)">
+                  <polygon points="30,150 290,150 350,190 90,190" fill="rgba(0,0,0,0.12)"/>
+                  <polygon points="20,30 280,30 280,160 20,160" fill="#FFFDF8" stroke="#D3C5B4" stroke-width="2"/>
+                  <rect x="25" y="35" width="250" height="20" fill="#1565C0"/>
+                  <text x="35" y="49" fill="#FFF" font-size="8.5" font-family="sans-serif" font-weight="bold">KAP HARYANTO, MOORE - LEAD SCHEDULE B-01</text>
+                  <line x1="25" y1="75" x2="275" y2="75" stroke="#E0D6C3"/>
+                  <line x1="25" y1="100" x2="275" y2="100" stroke="#E0D6C3"/>
+                  <line x1="25" y1="125" x2="275" y2="125" stroke="#E0D6C3"/>
+                  <text x="35" y="69" fill="#333" font-size="8.5">11200 Piutang Usaha (Gross)</text>
+                  <text x="195" y="69" fill="#1565C0" font-size="8.5" font-weight="bold">Rp 24.850.000.000</text>
+                  <text x="35" y="94" fill="#777" font-size="8">C-101 RS Harapan Sehat</text>
+                  <text x="195" y="94" fill="#555" font-size="8">Rp 4.200.000.000</text>
+                  <text x="35" y="119" fill="#777" font-size="8">C-108 PT Global Medika</text>
+                  <text x="195" y="119" fill="#555" font-size="8">Rp 3.100.000.000</text>
+
+                  <g id="tiein-stamp" transform="translate(180, 100) rotate(-10)">
+                    <rect x="0" y="0" width="95" height="30" rx="4" fill="rgba(46,125,50,0.15)" stroke="#2E7D32" stroke-width="2"/>
+                    <text x="10" y="20" fill="#2E7D32" font-size="10" font-weight="900" font-family="sans-serif">TIE-IN MATCHED</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-row">
+              <span>STATUS AUDIT DETAIL TIE-IN:</span>
+              <span id="tiein-status" style="color:var(--audit-green);">VERIFIED (SELISIH = Rp 0)</span>
+            </div>
+            <p style="font-size:11.5px; color:#5D4037; margin-bottom:8px;">
+              Pilih tindakan pemeriksaan pada modul Excel Sheet B-01 &amp; B-02:
+            </p>
+            <div class="btn-grid">
+              <button class="btn-act active" onclick="runTieIn(true)">Auto-Footing Kolom Excel (Klop)</button>
+              <button class="btn-act" onclick="runTieIn(false)">Simulasi Selisih Rp 50 Juta</button>
+            </div>
+            <div class="readout">
+              <span>HASIL REKONSILIASI:</span>
+              <span class="readout-val" id="tiein-val">GL: Rp 24,85 M = Subledger: Rp 24,85 M</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BAB 2: PENGUJIAN PISAH BATAS (CUTOFF) ==================== -->
+      <div class="book-chapter" id="chap-2" style="display: none; width: 100%; height: 100%;">
+        <div class="page page-left">
+          <div class="chap-badge">BAB 2 // PENGUJIAN PISAH BATAS (CUTOFF)</div>
+          <h2 class="title">Jebakan Syarat FOB Destination &amp; Kas Gantung</h2>
+          <p class="prose">
+            Uji pisah batas <em>(Cutoff Objective)</em> memastikan transaksi dibukukan pada periode kepemilikan yang sah. Dokumen <strong>Faktur FP-9821</strong> menunjukkan penjualan ke RS Harapan Sehat sebesar <strong>Rp 1.200.000.000</strong> dicatat 30 Desember 2023 dengan syarat <strong>FOB Destination</strong>.
+          </p>
+          <p class="prose">
+            Namun, Surat Jalan <strong>BL-8841</strong> membuktikan barang baru tiba dan ditandatangani gudang RS pada <strong>4 Januari 2024</strong>. Sementara itu, mutasi Bank BNI membuktikan transfer pelunasan <strong>Rp 800.000.000</strong> dari PT Global Medika sudah masuk kas 30 Desember 2023, tetapi kasir baru membukukannya 3 Januari 2024.
+          </p>
+
+          <div class="sticky-box">
+            <strong>Kaidah Arens:</strong> Pada <em>FOB Destination</em>, pendapatan belum boleh diakui sampai barang tiba di pembeli (AJE-01). Kas yang sudah efektif masuk di bank wajib dibukukan pada 2023 (AJE-02).
+          </div>
+
+          <div class="flap" onclick="toggleFlap(this)">
+            <div class="flap-head">
+              <span>🚚 TEBAK DULU (LIFT THE FLAP)</span>
+              <span style="font-size:10px; background:#E3F2FD; padding:2px 6px; border-radius:8px;">Kaidah Pisah Batas</span>
+            </div>
+            <div class="flap-q">
+              "Jika truk ekspedisi sudah keluar membawa barang pada 30 Desember 2023, apakah PT Medika boleh langsung mengakui penjualan?"
+            </div>
+            <div class="flap-body">
+              <strong>TIDAK BOLEH, JIKA SYARATNYA FOB DESTINATION!</strong><br>
+              Jika syaratnya FOB Shipping Point, penjualan sah diakui saat diserahkan ke kurir. Namun pada FOB Destination, risiko dan kepemilikan baru beralih saat barang diterima gudang RS (4 Jan 2024). Pencatatan di 2023 menyebabkan <em>overstatement</em> penjualan material!
+            </div>
+          </div>
+        </div>
+
+        <div class="page page-right">
+          <div class="pop-box">
+            <div class="pop-layer">
+              <svg viewBox="0 0 440 240" width="400" height="220">
+                <g transform="translate(25, 20)">
+                  <rect x="40" y="70" width="120" height="65" rx="5" fill="#1565C0"/>
+                  <rect x="160" y="90" width="45" height="45" rx="4" fill="#2E7D32"/>
+                  <circle cx="75" cy="140" r="13" fill="#333"/>
+                  <circle cx="140" cy="140" r="13" fill="#333"/>
+                  <circle cx="185" cy="140" r="13" fill="#333"/>
+                  <text x="50" y="105" fill="#FFF" font-size="9" font-family="sans-serif" font-weight="bold">BL-8841 (FOB DEST)</text>
+
+                  <rect x="270" y="40" width="115" height="120" fill="#ECEFF1" stroke="#90A4AE" stroke-width="2"/>
+                  <rect x="310" y="95" width="35" height="65" fill="#B0BEC5"/>
+                  <text x="282" y="65" fill="#C62828" font-size="8.5" font-weight="bold">RS HARAPAN SEHAT</text>
+
+                  <g id="arrival-tag" transform="translate(275, 115)">
+                    <rect x="0" y="0" width="105" height="26" rx="4" fill="#FFEBEE" stroke="#D32F2F" stroke-width="1.5"/>
+                    <text x="6" y="17" fill="#C62828" font-size="8.5" font-weight="bold">TIBA: 04 JAN 2024</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-row">
+              <span>STATUS PENGIRIMAN FP-9821:</span>
+              <span id="cutoff-status" style="color:var(--audit-red);">SALAH SAJI PISAH BATAS!</span>
+            </div>
+            <p style="font-size:11.5px; color:#5D4037; margin-bottom:8px;">
+              Geser tanggal serah terima barang di gudang RS Harapan Sehat:
+            </p>
+            <input type="range" class="slider" min="28" max="35" value="34" oninput="simCutoff(this.value)">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#888; margin-top:2px;">
+              <span>28 Des</span><span>30 Des</span><span>31 Des (Tutup Buku)</span><span>02 Jan</span><span>04 Jan 2024</span>
+            </div>
+            <div class="readout">
+              <span>JURNAL KOREKSI:</span>
+              <span class="readout-val" id="cutoff-val">AJE-01: (Dr) Penjualan Rp 1,2 M // (Cr) Piutang Rp 1,2 M</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BAB 3: KEBERADAAN (EXISTENCE) & FIKTIF ==================== -->
+      <div class="book-chapter" id="chap-3" style="display: none; width: 100%; height: 100%;">
+        <div class="page page-left">
+          <div class="chap-badge">BAB 3 // KEBERADAAN (EXISTENCE)</div>
+          <h2 class="title">Investigasi Piutang Fiktif Klinik Sehat Bersama</h2>
+          <p class="prose">
+            Tujuan audit <em>Existence</em> menguji apakah saldo piutang yang tercantum di neraca benar-benar nyata atau klaim kosong. Debitur <strong>Klinik Sehat Bersama (Akun C-145)</strong> tercatat memiliki utang sebesar <strong>Rp 650.000.000</strong>, tetapi tidak membalas konfirmasi pertama maupun kedua.
+          </p>
+          <p class="prose">
+            Auditor lantas menjalankan <em>Alternative Procedures</em>: melacak penerimaan kas setelah tanggal neraca dan memeriksa dokumen pengiriman fisik. Hasilnya nihil: tidak pernah ada uang kas masuk, dan arsip surat jalan fisik tidak ditemukan di gudang!
+          </p>
+
+          <div class="sticky-box">
+            Staf gudang mengakui pesanan dibatalkan lisan namun bagian billing tetap mencetak faktur. Ini adalah <strong>piutang fiktif</strong> yang wajib dieliminasi 100% melalui <strong>AJE-03</strong>.
+          </div>
+
+          <div class="flap" onclick="toggleFlap(this)">
+            <div class="flap-head">
+              <span>✉️ TEBAK DULU (LIFT THE FLAP)</span>
+              <span style="font-size:10px; background:#E3F2FD; padding:2px 6px; border-radius:8px;">Konfirmasi Tak Dijawab</span>
+            </div>
+            <div class="flap-q">
+              "Jika debitur tidak membalas surat konfirmasi positif, apakah auditor boleh langsung berasumsi piutang tersebut sah?"
+            </div>
+            <div class="flap-body">
+              <strong>TIDAK BOLEH!</strong><br>
+              Konfirmasi yang tidak berbalas <em>(non-response)</em> wajib diinvestigasi dengan prosedur alternatif: membuktikan pembayaran kas setelah akhir tahun atau memeriksa dokumen surat jalan sah. Mengabaikan prosedur ini dapat meloloskan penipuan piutang fiktif!
+            </div>
+          </div>
+        </div>
+
+        <div class="page page-right">
+          <div class="pop-box">
+            <div class="pop-layer">
+              <svg viewBox="0 0 440 240" width="400" height="220">
+                <g transform="translate(35, 25)">
+                  <rect x="20" y="20" width="135" height="155" rx="4" fill="#FFF" stroke="#BCAAA4" stroke-width="1.5"/>
+                  <text x="35" y="45" fill="#D32F2F" font-size="8.5" font-weight="bold">FAKTUR FP-9102 &amp; 9244</text>
+                  <text x="35" y="65" fill="#555" font-size="8">Klinik Sehat Bersama</text>
+                  <text x="35" y="85" fill="#1565C0" font-size="10" font-weight="bold">Rp 650.000.000</text>
+                  <line x1="35" y1="95" x2="140" y2="95" stroke="#EEE"/>
+
+                  <rect x="190" y="20" width="135" height="155" rx="4" fill="#ECEFF1" stroke="#CFD8DC" stroke-dasharray="4,3"/>
+                  <text x="205" y="50" fill="#78909C" font-size="8.5" font-weight="bold">SURAT JALAN FISIK</text>
+                  <text x="235" y="110" fill="#D32F2F" font-size="42" font-weight="bold">?</text>
+                  <text x="212" y="140" fill="#D32F2F" font-size="8" font-weight="bold">TIDAK DITEMUKAN</text>
+
+                  <g id="void-stamp" transform="translate(85, 75) rotate(-15)">
+                    <rect x="0" y="0" width="130" height="38" rx="4" fill="rgba(211,47,47,0.15)" stroke="#D32F2F" stroke-width="2.5"/>
+                    <text x="12" y="25" fill="#D32F2F" font-size="15" font-weight="900" font-family="sans-serif">FIKTIF / VOID</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-row">
+              <span>HASIL UJI 3-WAY MATCHING:</span>
+              <span id="exist-status" style="color:var(--audit-red);">GAGAL MEMENUHI KEBERADAAN</span>
+            </div>
+            <p style="font-size:11.5px; color:#5D4037; margin-bottom:8px;">
+              Pilih tindakan pengujian dokumen fisik transaksi Klinik Sehat Bersama:
+            </p>
+            <div class="btn-grid">
+              <button class="btn-act active" onclick="simExistence(true)">Vouching Bukti: Kas Nihil &amp; Resi Nihil</button>
+              <button class="btn-act" onclick="simExistence(false)">Simulasi Dokumen Lengkap</button>
+            </div>
+            <div class="readout">
+              <span>INSTRUKSI JURNAL:</span>
+              <span class="readout-val" id="exist-val">AJE-03: Hapus Piutang Fiktif Rp 650.000.000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BAB 4: REALIZABLE VALUE & PAILIT ==================== -->
+      <div class="book-chapter" id="chap-4" style="display: none; width: 100%; height: 100%;">
+        <div class="page page-left">
+          <div class="chap-badge">BAB 4 // VALUASI &amp; PERISTIWA PASCA-NERACA</div>
+          <h2 class="title">Nilai Realisasi Bersih &amp; Debitur Pailit</h2>
+          <p class="prose">
+            Tujuan audit <em>Realizable Value</em> menuntut piutang disajikan sebesar nilai kas bersih yang diharapkan dapat tertagih. Pada 15 Januari 2024, Pengadilan Niaga memutus <strong>Apotek Prima Sentosa (Akun C-122)</strong> bersaldo <strong>Rp 1.000.000.000</strong> resmi dinyatakan <strong>PAILIT</strong>.
+          </p>
+          <p class="prose">
+            Karena kepailitan ini merupakan <em>Subsequent Event Tipe 1</em> (kondisi kemacetan sudah ada sebelum 31 Desember 2023), piutang ini wajib dicadangkan 100%. Ditambah evaluasi risiko 6,3% portofolio normal, cadangan kerugian klien mengalami defisit berat.
+          </p>
+
+          <div class="sticky-box">
+            Cadangan klien hanya tercatat Rp 850 Juta padahal kebutuhan wajar Rp 2,203 Miliar. Auditor menerbitkan <strong>AJE-04</strong> untuk menambah cadangan sebesar <strong>Rp 1.353.300.000</strong>.
+          </div>
+
+          <div class="flap" onclick="toggleFlap(this)">
+            <div class="flap-head">
+              <span>⚖️ TEBAK DULU (LIFT THE FLAP)</span>
+              <span style="font-size:10px; background:#E3F2FD; padding:2px 6px; border-radius:8px;">Subsequent Events</span>
+            </div>
+            <div class="flap-q">
+              "Jika putusan pailit debitur baru diketok hakim pada Januari 2024, apakah laporan keuangan 2023 wajib disesuaikan angkanya?"
+            </div>
+            <div class="flap-body">
+              <strong>YA, WAJIB DISESUAIKAN LANGSUNG (TIPE 1)!</strong><br>
+              Peristiwa setelah tanggal neraca yang memberikan bukti kondisi yang sudah berakar pada akhir tahun (saldo sudah menunggak >90 hari) mewajibkan penyesuaian angka di pembukuan 2023, bukan hanya pengungkapan catatan kaki!
+            </div>
+          </div>
+        </div>
+
+        <div class="page page-right">
+          <div class="pop-box">
+            <div class="pop-layer">
+              <svg viewBox="0 0 440 240" width="400" height="220">
+                <g transform="translate(45, 15)">
+                  <rect x="140" y="35" width="18" height="155" fill="#6D4C41"/>
+                  <line x1="50" y1="55" x2="250" y2="55" stroke="#3E2723" stroke-width="5"/>
+
+                  <!-- Cawan Kiri: Piutang Kotor -->
+                  <path d="M 50 55 L 30 115 L 90 115 Z" fill="none" stroke="#8D6E63" stroke-width="2"/>
+                  <rect x="15" y="115" width="85" height="38" rx="4" fill="#1565C0"/>
+                  <text x="22" y="133" fill="#FFF" font-size="8" font-weight="bold">PIUTANG BRUTO</text>
+                  <text x="22" y="145" fill="#64FFDA" font-size="7.5">Rp 20,10 Miliar</text>
+
+                  <!-- Cawan Kanan: Cadangan Kerugian -->
+                  <path d="M 250 55 L 230 115 L 290 115 Z" fill="none" stroke="#8D6E63" stroke-width="2"/>
+                  <rect x="215" y="115" width="85" height="38" rx="4" fill="#C62828"/>
+                  <text x="222" y="133" fill="#FFF" font-size="8" font-weight="bold">CADANGAN WAJAR</text>
+                  <text x="222" y="145" fill="#FFCDD2" font-size="7.5">Rp 2,203 Miliar</text>
+
+                  <!-- Badge NRV Bersih -->
+                  <g transform="translate(90, 175)">
+                    <rect x="0" y="0" width="140" height="28" rx="4" fill="#2E7D32"/>
+                    <text x="14" y="18" fill="#FFF" font-size="9" font-weight="bold">NRV BERSIH: Rp 17,896 M</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-row">
+              <span>SIMULASI CADANGAN UMUM:</span>
+              <span id="nrv-rate-lbl" style="color:var(--audit-gold);">RASIO: 6,3% (STANDAR WAJAR)</span>
+            </div>
+            <input type="range" class="slider" min="30" max="100" value="63" oninput="simNRV(this.value)">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#888; margin-top:2px;">
+              <span>3.0% (Understated)</span><span>6.3% (Standar Arens)</span><span>10.0% (Konservatif)</span>
+            </div>
+            <div class="readout">
+              <span>DEFISIT CADANGAN KLIEN:</span>
+              <span class="readout-val" id="nrv-val">Rp 1.353.300.000 (AJE-04)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BAB 5: EVALUASI KUIS & SERTIFIKASI ==================== -->
+      <div class="book-chapter" id="chap-5" style="display: none; width: 100%; height: 100%;">
+        <div class="page page-left">
+          <div class="chap-badge">BAB 5 // TANTANGAN SERTIFIKASI</div>
+          <h2 class="title">Evaluasi Pemahaman Kasus PT Medika</h2>
+          <p class="prose">
+            Uji pemahaman Anda atas penerapan Chapter 16 Arens dalam mengaudit PT Medika Nusantara Prima melalui 3 pertanyaan kunci di bawah ini:
+          </p>
+
+          <div class="quiz-item" id="q1">
+            <div class="quiz-q">1. Penjualan syarat FOB Destination tiba 4 Jan 2024. Tindakan auditor independen:</div>
+            <div class="quiz-opt" onclick="evalQuiz(this, true, 1)">Membatalkan penjualan 2023 dan mengembalikan saldo ke persediaan (AJE-01).</div>
+            <div class="quiz-opt" onclick="evalQuiz(this, false, 1)">Mengakui pendapatan 2023 karena barang sudah keluar dari pintu gudang.</div>
+          </div>
+
+          <div class="quiz-item" id="q2">
+            <div class="quiz-q">2. Debitur tidak merespons konfirmasi dan resi pengiriman fisik nihil. Tindakan audit:</div>
+            <div class="quiz-opt" onclick="evalQuiz(this, true, 2)">Mengeliminasi saldo karena melanggar asersi Keberadaan / Existence (AJE-03).</div>
+            <div class="quiz-opt" onclick="evalQuiz(this, false, 2)">Membiarkan saldo tetap tercatat sampai audit tahun depan.</div>
+          </div>
+        </div>
+
+        <div class="page page-right">
+          <div class="quiz-item" id="q3">
+            <div class="quiz-q">3. Debitur Rp 1 Miliar diputus pailit pada 15 Januari 2024. Penanganan akuntansinya:</div>
+            <div class="quiz-opt" onclick="evalQuiz(this, true, 3)">Subsequent Event Tipe 1: Wajib cadangkan kerugian 100% per 31 Des 2023.</div>
+            <div class="quiz-opt" onclick="evalQuiz(this, false, 3)">Cukup diabaikan karena ketukan palu hakim dilakukan di tahun berikutnya.</div>
+          </div>
+
+          <div class="ctrl-box" style="margin-top:20px; text-align:center;">
+            <div style="font-size:13px; font-weight:bold; color:#4A3E31; margin-bottom:6px;">HASIL SERTIFIKASI AUDITOR JUNIOR:</div>
+            <div style="font-size:34px; font-weight:900; color:var(--audit-gold);" id="quiz-score">⭐ 0 / 3</div>
+            <p id="quiz-verdict" style="font-size:12px; color:#666; margin-top:6px;">
+              Jawab benar seluruh soal di atas untuk memenuhi syarat penerbitan Opini Wajar Tanpa Pengecualian (WTP).
+            </p>
+            <button class="btn-act" style="margin-top:10px; width:100%;" onclick="resetQuiz()">Ulangi Ujian</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BAR NAVIGASI BAWAH -->
+  <div class="nav-bar">
+    <button class="btn-page" id="btn-prev" onclick="changeChap(-1)" disabled>&larr; Bab Sebelumnya</button>
+    <div class="dots">
+      <div class="dot active" onclick="goChap(1)"></div>
+      <div class="dot" onclick="goChap(2)"></div>
+      <div class="dot" onclick="goChap(3)"></div>
+      <div class="dot" onclick="goChap(4)"></div>
+      <div class="dot" onclick="goChap(5)"></div>
+    </div>
+    <button class="btn-page" id="btn-next" onclick="changeChap(1)">Bab Berikutnya &rarr;</button>
+  </div>
+
+  <!-- JAVASCRIPT LOGIKA INTERAKTIF & WEB AUDIO SYNTHESIZER -->
+  <script>
+    let activeChap = 1;
+    const maxChap = 5;
+    let audioOn = true;
+    let score = 0;
+    const answered = [false, false, false];
+
+    // WEB AUDIO API: SYNTHESIZER SUARA KERTAS POP-UP
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playRustle() {
+      if (!audioOn) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const bufferSize = audioCtx.sampleRate * 0.14;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(850, audioCtx.currentTime);
+        filter.Q.setValueAtTime(1.6, audioCtx.currentTime);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        noise.start();
+      } catch (e) {
+        console.warn("Web Audio API not supported", e);
+      }
+    }
+
+    function toggleAudio() {
+      audioOn = !audioOn;
+      document.getElementById('audio-lbl').textContent = audioOn ? 'Suara Kertas: Aktif' : 'Suara Kertas: Hening';
+      document.getElementById('btn-audio').classList.toggle('active', !audioOn);
+    }
+
+    function toggleTeacher() {
+      document.body.classList.toggle('teacher-mode');
+      const isTeacher = document.body.classList.contains('teacher-mode');
+      document.getElementById('btn-teacher').textContent = isTeacher ? '✕ Tutup Mode Pengajar' : '🖥️ Mode Pengajar (Smartboard)';
+    }
+
+    function goChap(n) {
+      if (n < 1 || n > maxChap) return;
+      playRustle();
+
+      for (let i = 1; i <= maxChap; i++) {
+        document.getElementById('chap-' + i).style.display = (i === n) ? 'flex' : 'none';
+      }
+
+      document.querySelectorAll('.dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx + 1 === n);
+      });
+
+      activeChap = n;
+      document.getElementById('btn-prev').disabled = (activeChap === 1);
+      document.getElementById('btn-next').disabled = (activeChap === maxChap);
+    }
+
+    function changeChap(delta) { goChap(activeChap + delta); }
+
+    // KEYBOARD NAVIGATION
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeChap(1);
+      if (e.key === 'ArrowLeft') changeChap(-1);
+    });
+
+    // FLAP INTERACTION
+    function toggleFlap(elem) {
+      elem.classList.toggle('open');
+      playRustle();
+    }
+
+    // SIMULASI BAB 1: DETAIL TIE-IN
+    function runTieIn(match) {
+      const val = document.getElementById('tiein-val');
+      const stat = document.getElementById('tiein-status');
+      const stamp = document.getElementById('tiein-stamp');
+      if (match) {
+        stat.textContent = "VERIFIED (SELISIH = Rp 0)";
+        stat.style.color = "var(--audit-green)";
+        val.textContent = "GL: Rp 24,85 M = Subledger: Rp 24,85 M (KLOP)";
+        stamp.style.display = "block";
+      } else {
+        stat.textContent = "WARNING: SELISIH SALDO TERDETEKSI!";
+        stat.style.color = "var(--audit-red)";
+        val.textContent = "GL: Rp 24,85 M != Subledger: Rp 24,80 M (Δ Rp 50 Jt)";
+        stamp.style.display = "none";
+      }
+    }
+
+    // SIMULASI BAB 2: CUTOFF
+    function simCutoff(val) {
+      const v = document.getElementById('cutoff-val');
+      const s = document.getElementById('cutoff-status');
+      const tag = document.getElementById('arrival-tag');
+
+      if (val <= 31) {
+        s.textContent = "PISAH BATAS VALID (TIBA DI 2023)";
+        s.style.color = "var(--audit-green)";
+        v.textContent = "SAH DIAKUI SEBAGAI PENJUALAN 2023 (TIDAK BUTUH AJE)";
+        tag.querySelector('text').textContent = "TIBA: " + val + " DES 2023";
+        tag.querySelector('rect').setAttribute('fill', '#E8F5E9');
+        tag.querySelector('rect').setAttribute('stroke', '#4CAF50');
+        tag.querySelector('text').setAttribute('fill', '#2E7D32');
+      } else {
+        const d = val - 31;
+        s.textContent = "SALAH SAJI PISAH BATAS!";
+        s.style.color = "var(--audit-red)";
+        v.textContent = "AJE-01: (Dr) Penjualan Rp 1,2 M // (Cr) Piutang Rp 1,2 M";
+        tag.querySelector('text').textContent = "TIBA: 0" + d + " JAN 2024";
+        tag.querySelector('rect').setAttribute('fill', '#FFEBEE');
+        tag.querySelector('rect').setAttribute('stroke', '#D32F2F');
+        tag.querySelector('text').setAttribute('fill', '#C62828');
+      }
+    }
+
+    // SIMULASI BAB 3: EXISTENCE
+    function simExistence(voidMode) {
+      const s = document.getElementById('exist-status');
+      const v = document.getElementById('exist-val');
+      const stamp = document.getElementById('void-stamp');
+      if (voidMode) {
+        s.textContent = "GAGAL MEMENUHI KEBERADAAN";
+        s.style.color = "var(--audit-red)";
+        v.textContent = "AJE-03: Hapus Piutang Fiktif Rp 650.000.000";
+        stamp.style.display = "block";
+      } else {
+        s.textContent = "MEMENUHI SYARAT (BUKTI ADA)";
+        s.style.color = "var(--audit-green)";
+        v.textContent = "SALDO VALID (TIDAK ADA REKOMENDASI AJE)";
+        stamp.style.display = "none";
+      }
+    }
+
+    // SIMULASI BAB 4: NRV
+    function simNRV(val) {
+      const rate = (val / 10).toFixed(1);
+      document.getElementById('nrv-rate-lbl').textContent = "RASIO: " + rate + "%";
+      const normalTrade = 18000000000;
+      const genReq = normalTrade * (rate / 100);
+      const totalReq = 1000000000 + genReq;
+      const deficit = totalReq - 850000000;
+      document.getElementById('nrv-val').textContent = "Rp " + Math.round(deficit).toLocaleString('id-ID') + " (AJE-04 Cadangan)";
+    }
+
+    // KUIS EVALUASI BAB 5
+    function evalQuiz(el, isOk, qIdx) {
+      if (answered[qIdx - 1]) return;
+      answered[qIdx - 1] = true;
+
+      const opts = el.parentElement.querySelectorAll('.quiz-opt');
+      opts.forEach(o => o.style.pointerEvents = 'none');
+
+      if (isOk) {
+        el.classList.add('correct');
+        score++;
+      } else {
+        el.classList.add('wrong');
+        opts[0].classList.add('correct');
+      }
+
+      document.getElementById('quiz-score').textContent = "⭐ " + score + " / 3";
+      if (score === 3) {
+        document.getElementById('quiz-verdict').innerHTML = "<strong style='color:#2E7D32;'>SEMPURNA! Seluruh asersi audit terbukti wajar. Opini WTP berhak diterbitkan!</strong>";
+      } else {
+        document.getElementById('quiz-verdict').textContent = "Skor Anda: " + score + " dari 3 soal.";
+      }
+    }
+
+    function resetQuiz() {
+      score = 0;
+      for (let i = 0; i < 3; i++) answered[i] = false;
+      document.querySelectorAll('.quiz-opt').forEach(o => {
+        o.classList.remove('correct', 'wrong');
+        o.style.pointerEvents = 'auto';
+      });
+      document.getElementById('quiz-score').textContent = "⭐ 0 / 3";
+      document.getElementById('quiz-verdict').textContent = "Jawab benar seluruh soal di atas untuk memenuhi syarat penerbitan Opini Wajar Tanpa Pengecualian (WTP).";
+    }
+  </script>
+</body>
+</html>
