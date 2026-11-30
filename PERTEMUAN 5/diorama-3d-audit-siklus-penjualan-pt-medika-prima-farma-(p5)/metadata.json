@@ -1,0 +1,6 @@
+{
+  "name": "Diorama 3D Audit Siklus Penjualan — PT Medika Prima Farma",
+  "description": "Diorama 3D isometris interaktif dan simulasi investigasi audit siklus penjualan & penagihan PT Medika Prima Farma (KAP Kanaka & Rekan, 31 Des 2023) menggunakan Three.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

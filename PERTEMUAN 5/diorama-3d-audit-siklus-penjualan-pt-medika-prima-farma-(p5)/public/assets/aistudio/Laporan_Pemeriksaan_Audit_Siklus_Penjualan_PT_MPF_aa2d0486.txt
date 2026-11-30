@@ -1,0 +1,188 @@
+====================================================================================================
+KAP KANAKA & REKAN - REGISTERED PUBLIC ACCOUNTANTS
+KERTAS KERJA PEMERIKSAAN AUDIT (AUDIT WORKING PAPERS)
+LAPORAN INVESTIGASI AUDIT SUBSTANTIF & KELENGKAPAN SIKLUS PENJUALAN DAN PENAGIHAN
+====================================================================================================
+Klien               : PT Medika Prima Farma (PT MPF)
+Tahun Buku Berakhir : 31 Desember 2023
+Standar Rujukan     : Standar Audit (SA 500 & SA 330) / Arens, Elder, Beasley (18th Ed.) Bab 14 & 16
+Sistem ERP Klien    : PharmaFlow ERP v4.2
+Auditor Lapangan    : Tim Audit KAP Kanaka & Rekan
+Tanggal Laporan     : 31 Desember 2023 / 21 November 2026
+Status Pemeriksaan  : Selesai - Rekomendasi Jurnal Penyesuaian Audit (AJE) Diterbitkan
+====================================================================================================
+
+I. KERANGKA KERJA: SIKLUS AKUNTANSI VS. SIKLUS AUDIT
+----------------------------------------------------------------------------------------------------
+Siklus Audit beroperasi berlawanan arah dengan Siklus Akuntansi:
+1. Siklus Akuntansi Manajemen (Forward Tracking):
+   Customer PO -> Internal SO -> Dokumen Pengiriman (Bill of Lading) -> Faktur Penjualan (Billing) ->
+   Jurnal Penjualan/Penerimaan Kas -> Buku Besar & Subledger -> Laporan Keuangan.
+2. Siklus Audit Forensik / Pengujian Substantif:
+   a. Pengujian Mundur (Backward Vouching):
+      Laporan Keuangan/Jurnal -> Faktur -> Surat Jalan (BOL) -> Sales Order -> Purchase Order (PO).
+      Tujuan: Memverifikasi asersi Keterjadian (Occurrence) dan mendeteksi Lebih Saji (Overstatement).
+   b. Pengujian Maju (Forward Tracing):
+      Surat Jalan (BOL) / Pengiriman Fisik Gudang -> Jurnal Penjualan -> Buku Besar.
+      Tujuan: Memverifikasi asersi Kelengkapan (Completeness) & Pisah Batas (Cutoff) guna mendeteksi
+      Kurang Saji (Understatement).
+
+
+II. DATA NERACA SALDO TERKAIT SIKLUS PENJUALAN (SEBELUM AUDIT / UNAUDITED)
+----------------------------------------------------------------------------------------------------
+No. Akun   Nama Akun Buku Besar                   Saldo Debit (Rp)        Saldo Kredit (Rp)   Ref KKP
+----------------------------------------------------------------------------------------------------
+1-1100     Kas dan Setara Kas (BCA & Mandiri)          365.000.000                        -   GL-1100/CRJ
+1-1200     Piutang Usaha (Trade AR)                  1.095.000.000                        -   GL-1200/AR-SUB
+1-1250     Cadangan Kerugian Penurunan Nilai                     -               48.000.000   Memo CKPN
+4-1100     Penjualan Barang Dagang (Sales)                       -            3.670.000.000   GL-4100/SJ
+4-1200     Retur & Potongan Penjualan                   35.000.000                        -   CM-Log
+5-1000     Beban Pokok Penjualan (HPP)               2.450.000.000                        -   Inventory-Tie
+----------------------------------------------------------------------------------------------------
+TOTAL NERACA SALDO TERKAIT SIKLUS                    3.945.000.000            3.718.000.000   MATCH
+----------------------------------------------------------------------------------------------------
+
+
+III. MATRIKS HASIL PENGUJIAN SUBSTANTIF ATAS TRANSAKSI (STOT) & SAMPEL AUDIT
+----------------------------------------------------------------------------------------------------
+[1] SAMPEL TRX-101
+    - No. Faktur       : INV-6011
+    - Tanggal Transaksi: 12/11/2023
+    - Pelanggan        : RS Sehat Sentosa (Jakarta Pusat)
+    - Dokumen Terkait  : PO-RS-091, SO-9011, BOL-7701 (PT Pos Logistik)
+    - Nilai Tercatat   : Rp 50.000.000
+    - Nilai Audit      : Rp 50.000.000
+    - Salah Saji       : Rp 0 (Tidak ada salah saji moneter)
+    - Asersi Terdampak : Otorisasi Kredit & Realizable Value (TOC)
+    - Evaluasi Audit   : Plafon kredit terlampaui tanpa paraf manual Credit Manager.
+                         Kelemahan kepatuhan pengendalian internal (Test of Controls).
+    - Rekomendasi AJE  : Tidak ada koreksi jurnal moneter.
+
+[2] SAMPEL TRX-102
+    - No. Faktur       : INV-6012
+    - Tanggal Transaksi: 19/12/2023
+    - Pelanggan        : Apotek Medika Sejahtera (Bekasi)
+    - Dokumen Terkait  : PO-AP-441, SO-9012, BOL-7702 (JNE Express Cargo)
+    - Nilai Tercatat   : Rp 45.000.000
+    - Nilai Audit      : Rp 45.000.000
+    - Salah Saji       : Rp 0 (Tidak ada salah saji moneter)
+    - Asersi Terdampak : Otorisasi Kredit / Sistem Kontrol ERP
+    - Evaluasi Audit   : Plafon kredit Rp 150.000.000 dengan saldo berjalan Rp 140.000.000.
+                         Pesanan Rp 45.000.000 lolos otomatis karena bug/kelemahan sistemis
+                         pada konfigurasi PharmaFlow ERP v4.2 (Credit Limit Bypass).
+    - Rekomendasi AJE  : Tidak ada koreksi moneter; manajemen wajib memperbaiki parameter ERP.
+
+[3] SAMPEL TRX-103
+    - No. Faktur       : INV-6013
+    - Tanggal Transaksi: 26/12/2023
+    - Pelanggan        : RS Husada Bunda (Jakarta Selatan)
+    - Dokumen Terkait  : PO-RS-102, SO-9013, BOL-7703 (TIDAK PERNAH TERBIT / NIHIL)
+    - Nilai Tercatat   : Rp 150.000.000
+    - Nilai Audit      : Rp 0
+    - Salah Saji       : Rp 150.000.000 (LEBIH SAJI / OVERSTATEMENT)
+    - Asersi Terdampak : Keterjadian (Occurrence) — Recorded Sales Exist
+    - Evaluasi Audit   : Penjualan fiktif skema Bill and Hold. Peti instrumen Alat USG masih
+                         ditemukan berada di sudut gudang persediaan dan belum pernah diserahkan
+                         ke ekspedisi sebelum tutup tahun per 31 Desember 2023.
+    - Rekomendasi AJE  : AJE-01 wajib dibukukan untuk membatalkan pengakuan pendapatan fiktif.
+
+[4] SAMPEL TRX-104
+    - No. Faktur       : INV-6014
+    - Tanggal Transaksi: 29/12/2023
+    - Pelanggan        : Klinik Pratama Sehat (Tangerang)
+    - Dokumen Terkait  : PO-KL-008, SO-9014, BOL-7704 (Sicepat Cargo)
+    - Nilai Tercatat   : Rp 80.000.000 (Ditagih 100 botol @ Rp 800.000)
+    - Nilai Audit      : Rp 56.000.000 (Fisik dikirim 70 botol @ Rp 800.000)
+    - Salah Saji       : Rp 24.000.000 (LEBIH SAJI / OVERSTATEMENT)
+    - Asersi Terdampak : Keakurasian (Accuracy) — Measured Correctly
+    - Evaluasi Audit   : Kelebihan tagihan atas 30 botol Paracetamol Cair yang tidak pernah
+                         dikeluarkan dari gudang berdasarkan catatan fisik surat jalan BOL-7704.
+    - Rekomendasi AJE  : AJE-02 wajib dibukukan untuk mengoreksi kelebihan tagihan kuantitas.
+
+[5] SAMPEL TRX-105
+    - No. Faktur       : INV-6015 (Baru diterbitkan tertanggal 04/01/2024)
+    - Tanggal Pengiriman: 31/12/2023 pk 14.30 WIB
+    - Pelanggan        : RS Ibu & Anak Bunda (Bogor)
+    - Dokumen Terkait  : PO-RS-115, SO-9015, BOL-7705 (Indah Logistik)
+    - Nilai Tercatat   : Rp 0 (Tahun 2023)
+    - Nilai Audit      : Rp 60.000.000 (200 strip Antibiotik Cefixime @ Rp 300.000)
+    - Salah Saji       : -Rp 60.000.000 (KURANG SAJI / UNDERSTATEMENT)
+    - Asersi Terdampak : Pisah Batas (Cutoff) & Kelengkapan (Completeness) — Timing/Correct Dates
+    - Evaluasi Audit   : Syarat pengiriman FOB Shipping Point. Barang sah diserahkan ke pihak
+                         ekspedisi pada 31/12/2023, namun faktur ditunda dan dicatat pada tahun 2024.
+    - Rekomendasi AJE  : AJE-03 wajib dibukukan untuk mengakui pendapatan tahun berjalan 2023.
+
+[6] SAMPEL TRX-106
+    - No. Faktur       : INV-6016
+    - Tanggal Transaksi: 31/12/2023
+    - Pelanggan        : Apotek Cemerlang (Jakarta Timur)
+    - Dokumen Terkait  : PO-AP-552, SO-9016, BOL-7706 (Kurir Internal)
+    - Nilai Tercatat   : Rp 50.000.000 (Pencatatan ganda 2 x Rp 25.000.000)
+    - Nilai Audit      : Rp 25.000.000
+    - Salah Saji       : Rp 25.000.000 (LEBIH SAJI / OVERSTATEMENT)
+    - Asersi Terdampak : Keterjadian & Peringkasan (Occurrence & Summarization)
+    - Evaluasi Audit   : Faktur yang sama diposting dua kali ke dalam jurnal penjualan pada baris
+                         SJ-1205 dan SJ-1206 (Duplicate Posting).
+    - Rekomendasi AJE  : AJE-04 wajib dibukukan untuk mengeliminasi pencatatan duplikasi.
+
+
+IV. INVESTIGASI KHUSUS PENERIMAAN KAS & KASUS LAPPING
+----------------------------------------------------------------------------------------------------
+Evaluasi atas bukti kas masuk (BKM) dan rekening koran Bank BCA (Rek: 882-0192-881):
+1. BKM-8801 (20/12/2023): RS Sehat Sentosa transfer Rp 80.000.000 -> Valid sesuai mutasi bank.
+2. BKM-8802 (30/12/2023): Apotek Medika Sejahtera transfer Rp 50.000.000 -> Valid sesuai mutasi bank.
+3. BKM-8803 (18/12/2023): Setoran cek Klinik Sehat Rp 20.000.000 sengaja dikreditkan ke kartu
+   piutang Apotek Sejahtera untuk menutupi saldo piutang yang telah menunggak lama (Lapping).
+4. BKM-8804 (30/12/2023): Penerimaan dana RS Mitra Mulia dialihkan untuk menutup piutang Klinik Sehat.
+5. BKM-8805 (30/12/2023): Setoran transfer RS Mitra Mulia sebesar Rp 25.000.000 hanya dibukukan
+   sebesar Rp 5.000.000 ke kas perusahaan. Terdapat selisih dana Rp 20.000.000 yang tidak disetorkan
+   (indikasi penggelapan kas / misappropriation of assets).
+
+
+V. RINGKASAN USULAN JURNAL PENYESUAIAN AUDIT (AUDIT ADJUSTING JOURNAL ENTRIES - AJE)
+----------------------------------------------------------------------------------------------------
+1. AJE-01 (Koreksi Penjualan Fiktif TRX-103):
+   (Dr.) Penjualan Barang Dagang (Sales Revenue) ........... Rp 150.000.000
+         (Cr.) Piutang Usaha (Trade AR) ...................                 Rp 150.000.000
+   [Tujuan: Membatalkan pengakuan penjualan fiktif skema Bill & Hold tanpa pengiriman fisik]
+
+2. AJE-02 (Koreksi Selisih Kuantitas Penagihan TRX-104):
+   (Dr.) Penjualan Barang Dagang (Sales Revenue) ........... Rp  24.000.000
+         (Cr.) Piutang Usaha (Trade AR) ...................                 Rp  24.000.000
+   [Tujuan: Mengoreksi kelebihan tagih atas 30 botol Paracetamol Cair yang belum terkirim]
+
+3. AJE-03 (Pengakuan Penjualan Pisah Batas 2023 TRX-105):
+   (Dr.) Piutang Usaha (Trade AR) .......................... Rp  60.000.000
+         (Cr.) Penjualan Barang Dagang (Sales Revenue) ....                 Rp  60.000.000
+   [Tujuan: Mengakui pendapatan tahun 2023 atas barang yang sah diserahkan ke kurir pada 31/12]
+
+4. AJE-04 (Eliminasi Pencatatan Duplikat Faktur TRX-106):
+   (Dr.) Penjualan Barang Dagang (Sales Revenue) ........... Rp  25.000.000
+         (Cr.) Piutang Usaha (Trade AR) ...................                 Rp  25.000.000
+   [Tujuan: Menghapus pencatatan ganda faktur INV-6016 pada baris jurnal penjualan SJ-1206]
+----------------------------------------------------------------------------------------------------
+TOTAL DAMPAK MONETER BERSIH:
+- Koreksi Penurunan Penjualan Bruto : (Rp 150.000.000 + Rp 24.000.000 + Rp 25.000.000) - Rp 60.000.000
+                                    = Rp 139.000.000
+- Koreksi Penurunan Piutang Usaha   : Rp 139.000.000
+- Dampak terhadap Laba Sebelum Pajak: LEBIH SAJI BERSIH (NET OVERSTATEMENT) SEBESAR Rp 139.000.000
+----------------------------------------------------------------------------------------------------
+
+
+VI. KESIMPULAN AUDITOR & IMPLIKASI PADA PROSEDUR LANJUTAN (ARENS BAB 16 & SA 330)
+----------------------------------------------------------------------------------------------------
+1. Penilaian Risiko Pengendalian (Control Risk Assessment):
+   Berdasarkan ditemukannya bypass plafon kredit ERP, pengakuan penjualan fiktif, kelemahan
+   pencocokan faktur dengan surat jalan, dan duplikasi entri, Risiko Pengendalian (Control Risk)
+   ditetapkan pada level TINGGI (HIGH).
+
+2. Tindak Lanjut Prosedur Substantif:
+   a. Memperluas ukuran sampel pengiriman konfirmasi positif saldo piutang usaha per 31 Desember 2023
+      ke seluruh rumah sakit dan apotek mitra utama.
+   b. Melakukan penelusuran pisah batas penjualan (Sales Cutoff Test) secara intensif untuk transaksi
+      10 hari sebelum dan 10 hari sesudah tanggal neraca.
+   c. Melakukan audit investigatif atas penerimaan kas kasir dan rekonsiliasi bank independen guna
+      mengusut tuntas skema lapping dan potensi kerugian kas Rp 20.000.000.
+====================================================================================================
+KAP KANAKA & REKAN - AUDIT WORKING PAPERS 2023
+====================================================================================================

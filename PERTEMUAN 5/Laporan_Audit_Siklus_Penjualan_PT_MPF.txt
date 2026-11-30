@@ -1,0 +1,127 @@
+================================================================================
+KAP KANAKA & REKAN - AUDIT WORKPAPERS & DIORAMA SPECIFICATION REPORT
+KLIEN               : PT MEDIKA PRIMA FARMA (PT MPF)
+TAHUN BUKU BERAKHIR : 31 DESEMBER 2023
+STANDAR RUJUKAN     : ARENS, ELDER, BEASLEY (18TH ED.) CH. 14 / SA 500 / SA 330
+FORMAT BERKAS       : LAPORAN TEKSTUAL (.TXT)
+================================================================================
+
+I. EXECUTIVE SUMMARY & REKONSILIASI PEMBUKUAN KLIEN
+--------------------------------------------------------------------------------
+Auditor KAP Kanaka & Rekan telah menyelesaikan audit pengujian substantif atas
+transaksi (Substantive Tests of Transactions - STOT) dan pengujian rincian saldo
+(Tests of Details of Balances - TODB) terhadap siklus penjualan dan penagihan
+PT Medika Prima Farma (PT MPF) per 31 Desember 2023.
+
+Data Saldo Pembukuan Sebelum Audit (Trial Balance / GL):
+- Kas dan Setara Kas (No. Akun 1-1100) : Rp   365.000.000 (Debit)
+- Piutang Usaha (No. Akun 1-1200)      : Rp 1.095.000.000 (Debit)
+- Cadangan Penurunan Nilai (1-1250)    : Rp    48.000.000 (Kredit)
+- Penjualan Barang Dagang (4-1100)     : Rp 3.670.000.000 (Kredit)
+- Retur & Potongan Penjualan (4-1200)  : Rp    35.000.000 (Debit)
+- Beban Pokok Penjualan (5-1000)       : Rp 2.450.000.000 (Debit)
+
+Total Salah Saji Bersih (Net Overstatement) : Rp 139.000.000
+Tingkat Risiko Pengendalian (Control Risk)  : TINGGI (HIGH)
+
+
+II. MATRIKS EVALUASI SAMPEL TRANSAKSI & ASESRI AUDIT (STOT)
+--------------------------------------------------------------------------------
+1. TRX-101 | RS Sehat Sentosa | INV-6011 | Rp 50.000.000
+   - Dokumen Pendukung : PO-RS-091, SO-9011, BOL-7701 (100 Box Spuit & Infus)
+   - Asersi Terdampak  : Otorisasi Kredit & Keterjadian (TOC)
+   - Evaluasi Audit    : Plafon kredit terlampaui tanpa paraf manual Credit
+                         Manager. Tidak ada salah saji moneter (Rp 0), namun
+                         menjadi catatan kelemahan pengendalian internal TOC.
+
+2. TRX-102 | Apotek Medika Sejahtera | INV-6012 | Rp 45.000.000
+   - Dokumen Pendukung : PO-AP-441, SO-9012, BOL-7702 (40 Unit Tensimeter)
+   - Asersi Terdampak  : Otorisasi Kredit & Hak/Kewajiban (TOC)
+   - Evaluasi Audit    : Sistem ERP PharmaFlow v4.2 meloloskan pesanan meski
+                         status "WARNING (Over Limit)" dari plafon Rp 150 Jt
+                         menjadi Rp 185 Jt. Salah saji moneter: Rp 0.
+
+3. TRX-103 | RS Husada Bunda | INV-6013 | Rp 150.000.000
+   - Dokumen Pendukung : PO-RS-102, SO-9013, BOL-7703 (NIHIL / TIDAK ADA)
+   - Asersi Terdampak  : Keterjadian (Occurrence) - Penjualan Fiktif
+   - Evaluasi Audit    : Transaksi diakui per 26/12/2023 tanpa bukti fisik
+                         barang keluar dari gudang (skema Bill & Hold fiktif).
+                         Salah Saji Moneter: Rp 150.000.000 (Lebih Catat / Overstated).
+
+4. TRX-104 | Klinik Pratama Sehat | INV-6014 | Rp 80.000.000
+   - Dokumen Pendukung : PO-KL-008, SO-9014, BOL-7704 (Fisik terkirim 70 botol)
+   - Asersi Terdampak  : Keakurasian (Accuracy) & Pengukuran
+   - Evaluasi Audit    : Faktur menagih 100 botol @ Rp 800.000 (Rp 80.000.000),
+                         sedangkan Surat Jalan hanya mencatat 70 botol
+                         (Rp 56.000.000). Selisih 30 botol tidak terkirim.
+                         Salah Saji Moneter: Rp 24.000.000 (Lebih Catat / Overstated).
+
+5. TRX-105 | RS Ibu & Anak Bunda | INV-6015 | Rp 60.000.000
+   - Dokumen Pendukung : PO-RS-115, SO-9015, BOL-7705 (31/12/2023 pk 14.30)
+   - Asersi Terdampak  : Pisah Batas (Cutoff) & Kelengkapan (Completeness)
+   - Evaluasi Audit    : Barang diserahkan ke ekspedisi Indah Logistik dengan syarat
+                         FOB Shipping Point pada 31/12/2023, namun billing baru
+                         menerbitkan faktur 04/01/2024. Penjualan 2023 kurang catat.
+                         Salah Saji Moneter: -Rp 60.000.000 (Kurang Catat / Understated).
+
+6. TRX-106 | Apotek Cemerlang | INV-6016 | Rp 50.000.000 (Dicatat Rp 25 Jt x 2)
+   - Dokumen Pendukung : PO-AP-552, SO-9016, BOL-7706 (30 Set Perban Steril)
+   - Asersi Terdampak  : Keterjadian & Peringkasan (Occurrence & Summarization)
+   - Evaluasi Audit    : Faktur INV-6016 di-posting ganda pada Jurnal Penjualan
+                         baris SJ-1205 dan SJ-1206 masing-masing Rp 25.000.000.
+                         Salah Saji Moneter: Rp 25.000.000 (Lebih Catat / Overstated).
+
+7. Kasus Penerimaan Kas: Skema Lapping Kasir
+   - BKM-8803 (18/12/2023) : Setoran cek Klinik Sehat Rp 20 Jt dikreditkan ke Apotek S.
+   - BKM-8804 (30/12/2023) : Transfer RS Mitra Mulia Rp 20 Jt dipakai tutup Klinik Sehat.
+   - BKM-8805 (30/12/2023) : Transfer RS Mitra Mulia Rp 25 Jt hanya dibukukan Rp 5 Jt,
+                             menyisakan kas yang tidak disetor/digelapkan sebesar Rp 20 Jt.
+
+
+III. DAFTAR USULAN JURNAL PENYESUAIAN AUDIT (AUDIT ADJUSTING JOURNAL ENTRIES)
+--------------------------------------------------------------------------------
+1. AJE-01 (Koreksi Penjualan Fiktif Bill & Hold TRX-103)
+   (Dr.) Penjualan Barang Dagang (4-1100) ............ Rp 150.000.000
+         (Cr.) Piutang Usaha (1-1200) ................                  Rp 150.000.000
+
+2. AJE-02 (Koreksi Kelebihan Tagihan Kuantitas TRX-104)
+   (Dr.) Penjualan Barang Dagang (4-1100) ............ Rp  24.000.000
+         (Cr.) Piutang Usaha (1-1200) ................                  Rp  24.000.000
+
+3. AJE-03 (Koreksi Pisah Batas Penjualan Akhir Tahun FOB Shipping Point TRX-105)
+   (Dr.) Piutang Usaha (1-1200) ...................... Rp  60.000.000
+         (Cr.) Penjualan Barang Dagang (4-1100) ......                  Rp  60.000.000
+
+4. AJE-04 (Eliminasi Pencatatan Duplikat Faktur INV-6016 TRX-106)
+   (Dr.) Penjualan Barang Dagang (4-1100) ............ Rp  25.000.000
+         (Cr.) Piutang Usaha (1-1200) ................                  Rp  25.000.000
+
+REKAPITULASI DAMPAK KOREKSI AUDIT:
+- Dampak Penurunan Laba Bersih Sebelum Pajak : Rp 139.000.000 (Overstatement Material)
+- Dampak Penurunan Saldo Piutang Usaha Bruto : Rp 139.000.000
+
+
+IV. SPESIFIKASI TEKNIS & INTEGRASI DIORAMA 3D GEMINISLAND (SKILL.MD)
+--------------------------------------------------------------------------------
+Untuk mendukung pemahaman interaktif, kasus ini direkonstruksi dalam Diorama 3D
+Three.js (Educational Mechanism Profile) dengan spesifikasi:
+
+1. Pembagian 5 Zona Interaktif:
+   - Zona 1: Kantor Penjualan & Otorisasi Kredit (ERP PharmaFlow v4.2)
+   - Zona 2: Gudang Farmasi & Staging Area (Kasus Bill & Hold & Selisih BOL)
+   - Zona 3: Dermaga Ekspedisi & Loading Dock (FOB Shipping Point 31 Des 2023)
+   - Zona 4: Divisi Penagihan & Kasir Keuangan (Duplicate Posting & Lapping Kasir)
+   - Zona 5: Stasiun Auditor KAP Kanaka (Kertas Kerja, Rekapitulasi AJE & Vouching)
+
+2. Mekanik Game & Fisika Kontrol:
+   - Dual-Mode Camera System: Beralih instan antara Karakter Auditor (WASD + Spasi)
+     dan Orbit Inspeksi Bebas 360 derajat.
+   - Deteksi Tabrakan (Bounding Box / Island Clamping): Membatasi avatar dalam
+     radius pulau 34 unit untuk mencegah karakter jatuh ke laut.
+   - Proximity Trigger: Interaksi otomatis membuka berkas bukti saat mendekati
+     bangunan zona (jarak < 4.5 unit).
+   - Dynamic Financial HUD: Perhitungan otomatis temuan (0/5) dan kalkulasi
+     akumulasi dampak AJE laba secara real-time.
+
+Laporan disusun secara independen dan objektif oleh KAP Kanaka & Rekan.
+================================================================================

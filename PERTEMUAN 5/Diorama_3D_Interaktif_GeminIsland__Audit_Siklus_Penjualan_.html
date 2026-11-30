@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="carbon">
+<title>GeminIsland 3D — Simulasi Audit Siklus Penjualan PT Medika Prima Farma</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Carbon base tokens */
+  --surface-container-low: #f4f4f4;
+  --surface-container-high: #e0e0e0;
+  --outline: #8d8d8d;
+  --outline-variant: #e0e0e0;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #161616;
+  --secondary: #6f6f6f;
+  --tertiary: #198038;
+  --error: #da1e28;
+  --on-error: #ffffff;
+  --data-1: #0f62fe;
+  --data-2: #6929c4;
+  --data-3: #005d5d;
+  --data-4: #9f1853;
+  --data-context: #8d8d8d;
+  --font-headline: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-label: 'IBM Plex Mono', monospace;
+  --rounded: 0.5rem;
+  --rounded-lg: 0.875rem;
+  --rounded-full: 9999px;
+  --shadow-1: 0 1px 3px rgba(24, 24, 27, 0.08), 0 8px 32px rgba(24, 24, 27, 0.05);
+  --shadow-2: 0 4px 16px rgba(24, 24, 27, 0.12);
+  --rule: 1px solid var(--border);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 2px solid var(--primary);
+
+  /* 2. SKILL.md Educational Mechanism Profile V8 neutral tokens */
+  --background: #f7f7f5;
+  --surface-card: #ffffff;
+  --surface-container: #f4f4f5;
+  --on-surface: #18181b;
+  --on-surface-variant: #71717a;
+  --border: #e4e4e7;
+  --primary: #2563eb;
+  --primary-ink: #18181b;
+
+  /* 3. Shared semantic, scale, spacing, and motion tokens */
+  --positive: #198038;
+  --positive-bg: #dcfce7;
+  --positive-ink: #14532d;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --warning-ink: #78350f;
+  --error-bg: #fee2e2;
+  --error-ink: #7f1d1d;
+  --info-bg: #dbeafe;
+  --info-ink: #1e3a8a;
+  --focus: #2563eb;
+
+  --display-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.375rem);
+  --headline-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --subhead-size: 0.9375rem;
+  --body-size: 0.875rem;
+  --label-size: 0.75rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.375rem;
+  --space-xl: 2rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+/* Canonical V8 Viewer Grid */
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-md);
+  padding-right: var(--space-lg);
+  height: 100dvh;
+  align-items: center;
+  background: var(--background);
+}
+.viewer * { min-width: 0; }
+
+/* Stage Container */
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+#stage.is-pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#stage:active { cursor: grabbing; }
+#stage:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+/* Top-left compact floating flow badge & zone legend (non-obstructive) */
+.stage-bar {
+  position: absolute;
+  top: var(--space-md);
+  left: var(--space-md);
+  right: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  pointer-events: none;
+  z-index: 4;
+}
+.zone-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  pointer-events: auto;
+}
+.zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 32px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  font-size: var(--label-size);
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.zone-chip:hover {
+  background: var(--surface-container);
+}
+.zone-chip.is-selected {
+  background: var(--primary-ink);
+  color: var(--on-primary);
+  border-color: var(--primary-ink);
+}
+.zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rounded-full);
+  flex-shrink: 0;
+}
+.zone-dot.z1 { background: var(--data-1); }
+.zone-dot.z2 { background: var(--error); }
+.zone-dot.z3 { background: var(--warning); }
+.zone-dot.z4 { background: var(--data-2); }
+.zone-dot.z5 { background: var(--positive); }
+
+.flow-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface);
+  box-shadow: var(--shadow-1);
+}
+.flow-pill .flow-dir-tag {
+  padding: 2px var(--space-xs);
+  border-radius: var(--rounded-full);
+  font-weight: 600;
+}
+.flow-pill.is-forward .flow-dir-tag {
+  background: var(--info-bg);
+  color: var(--info-ink);
+}
+.flow-pill.is-backward .flow-dir-tag {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+
+/* Single Live-Geometry Zone Anchor Label */
+.anchor-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  z-index: 5;
+  background: var(--primary-ink);
+  color: var(--on-primary);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  font-size: var(--label-size);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+.anchor-label.is-visible {
+  opacity: 1;
+}
+.anchor-label::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--primary-ink);
+}
+
+/* Gesture hint */
+.gesture {
+  position: absolute;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-full);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-1);
+}
+
+/* Canonical V8 Right Inspection Card */
+.panel {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+
+.panel-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.panel-head h1 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--on-surface);
+}
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+  background: var(--surface-container);
+  border: 1px solid var(--border);
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+.lede {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  line-height: 1.45;
+}
+
+/* Segmented Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-container);
+  border-radius: 9px;
+}
+.tabs button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.tabs button[aria-selected="true"] {
+  background: var(--surface-card);
+  color: var(--on-surface);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+/* Playback & View Controls */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  height: 36px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded);
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn:hover { background: var(--surface-container); }
+.btn.primary {
+  background: var(--primary-ink);
+  color: var(--on-primary);
+  border-color: var(--primary-ink);
+  padding: 0 var(--space-md);
+}
+.btn.primary:hover { background: var(--on-surface-variant); border-color: var(--on-surface-variant); }
+.btn.icon {
+  width: 36px;
+  padding: 0;
+  font-size: 1rem;
+}
+.btn.toggle[aria-pressed="true"] {
+  background: var(--primary-container);
+  border-color: var(--primary);
+  color: var(--info-ink);
+}
+
+/* Flow Mode Switch (Forward Tracing vs Backward Vouching) */
+.flow-switch-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+}
+.flow-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-container);
+  border-radius: 9px;
+}
+.flow-btn {
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.25;
+  text-align: center;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.flow-btn[aria-pressed="true"] {
+  background: var(--surface-card);
+  color: var(--on-surface);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+.flow-btn[data-flow="forward"][aria-pressed="true"] {
+  color: var(--info-ink);
+}
+.flow-btn[data-flow="backward"][aria-pressed="true"] {
+  color: var(--warning-ink);
+}
+
+/* Picker & Select */
+.picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+select#parts {
+  width: 100%;
+  height: 38px;
+  padding: 0 var(--space-lg) 0 var(--space-sm);
+  border-radius: var(--rounded);
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  font-size: var(--label-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Causal Steps */
+.section-note {
+  margin: 0;
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.lesson-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+.step-btn {
+  min-height: 36px;
+  border-radius: var(--rounded);
+  border: 1px solid var(--border);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.step-btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Readout Box */
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-radius: var(--rounded);
+  background: var(--surface-container);
+  border: 1px solid var(--border);
+}
+.phase-title {
+  margin: 0;
+  font-size: var(--subhead-size);
+  font-weight: 700;
+  color: var(--on-surface);
+  line-height: 1.3;
+}
+.phase-meta {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  color: var(--on-surface-variant);
+}
+.explain {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--label-size);
+  color: var(--on-surface);
+  line-height: 1.5;
+}
+
+.link {
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  padding: var(--space-xs) 0;
+  color: var(--primary);
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.link:hover { text-decoration: underline; }
+
+/* KPI Strip & Audit Detail Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+.kpi-tile {
+  padding: var(--space-sm);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded);
+  border-bottom: 2px solid var(--primary);
+}
+.kpi-tile.is-alert { border-bottom-color: var(--error); }
+.kpi-tile .kpi-label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.kpi-tile .kpi-val {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-label);
+  font-size: var(--subhead-size);
+  font-weight: 700;
+  color: var(--on-surface);
+}
+.kpi-tile.is-alert .kpi-val { color: var(--error); }
+
+/* Assertion Pills */
+.assertion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.tag.err { background: var(--error-bg); color: var(--error-ink); }
+.tag.warn { background: var(--warning-bg); color: var(--warning-ink); }
+.tag.ok { background: var(--positive-bg); color: var(--positive-ink); }
+.tag.info { background: var(--info-bg); color: var(--info-ink); }
+
+/* Audit Finding / Document List */
+.finding-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.finding-card {
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--rounded);
+  background: var(--surface-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.finding-card.is-verified {
+  border-left: 3px solid var(--positive);
+}
+.finding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.finding-id {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface);
+}
+.finding-amt {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+}
+.finding-amt.over { color: var(--error); }
+.finding-amt.under { color: var(--primary); }
+.finding-amt.zero { color: var(--on-surface-variant); }
+
+.finding-doc {
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  color: var(--on-surface-variant);
+}
+.finding-desc {
+  margin: 0;
+  font-size: var(--label-size);
+  color: var(--on-surface);
+  line-height: 1.45;
+}
+.aje-box {
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--surface-container);
+  border-left: 2px solid var(--primary);
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  color: var(--on-surface);
+  line-height: 1.45;
+}
+.verify-btn {
+  align-self: flex-start;
+  min-height: 30px;
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded);
+  border: 1px solid var(--border);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.verify-btn.is-done {
+  background: var(--positive-bg);
+  border-color: var(--positive);
+  color: var(--positive-ink);
+}
+
+/* Progress Bar */
+.progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  color: var(--on-surface-variant);
+}
+.progress-track {
+  height: 6px;
+  width: 100%;
+  background: var(--surface-container);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--positive);
+  width: 0%;
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+/* Disclosure (Closed by default) */
+.disclosure {
+  border-top: var(--rule);
+  padding-top: var(--space-sm);
+}
+.disclosure summary {
+  cursor: pointer;
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--on-surface);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary::after {
+  content: "+";
+  font-family: var(--font-label);
+  color: var(--on-surface-variant);
+}
+.disclosure[open] summary::after { content: "−"; }
+.disclosure-body {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.6875rem;
+}
+.tb-table th, .tb-table td {
+  padding: 4px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.tb-table th {
+  font-family: var(--font-label);
+  color: var(--on-surface-variant);
+  font-weight: 600;
+}
+.tb-table td.num {
+  text-align: right;
+  font-family: var(--font-label);
+  white-space: nowrap;
+}
+
+/* Focus & Accessibility */
+button:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@container (max-width: 310px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+
+/* Responsive Mobile Dock <= 880px */
+@media (max-width: 880px) {
+  .viewer {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(260px, 1fr) auto;
+    padding-right: 0;
+    gap: 0;
+  }
+  .stage-wrap {
+    min-height: 260px;
+  }
+  .panel {
+    width: 100%;
+    max-height: 50dvh;
+    border-radius: var(--rounded-lg) var(--rounded-lg) 0 0;
+    border-bottom: 0;
+    padding: var(--space-md);
+    padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
+  }
+  .gesture { display: none; }
+}
+
+@media (max-width: 640px) {
+  .stage-bar {
+    top: var(--space-sm);
+    left: var(--space-sm);
+    right: var(--space-sm);
+  }
+  .zone-chip, .btn, .flow-btn, .step-btn {
+    min-height: 44px;
+  }
+  .panel-head h1 {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="viewer">
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="stage" class="is-pixelated" tabindex="0" aria-label="Diorama 3D GeminIsland Audit Siklus Penjualan PT Medika Prima Farma; seret untuk orbit"></canvas>
+
+    <div class="stage-bar">
+      <div class="zone-pills" role="group" aria-label="Pilih zona cepat">
+        <button class="zone-chip" type="button" data-zone="z1" onclick="selectZone('z1')"><span class="zone-dot z1"></span>1. Kantor ERP</button>
+        <button class="zone-chip" type="button" data-zone="z2" onclick="selectZone('z2')"><span class="zone-dot z2"></span>2. Gudang</button>
+        <button class="zone-chip" type="button" data-zone="z3" onclick="selectZone('z3')"><span class="zone-dot z3"></span>3. Dermaga</button>
+        <button class="zone-chip" type="button" data-zone="z4" onclick="selectZone('z4')"><span class="zone-dot z4"></span>4. Billing &amp; Kas</button>
+        <button class="zone-chip" type="button" data-zone="z5" onclick="selectZone('z5')"><span class="zone-dot z5"></span>5. Auditor KAP</button>
+      </div>
+      <div class="flow-pill is-backward" id="flowPill">
+        <span>Alur:</span>
+        <span class="flow-dir-tag" id="flowDirTag">BACKWARD VOUCHING</span>
+      </div>
+    </div>
+
+    <div class="anchor-label" id="anchorLabel" aria-hidden="true"></div>
+    <p class="gesture">Seret untuk orbit · Gulir untuk zoom · Shift+Seret untuk geser · Klik zona 3D</p>
+  </div>
+
+  <aside class="panel" aria-label="Panel inspeksi dan kertas kerja audit">
+    <div class="panel-top">
+      <header class="panel-head">
+        <div class="title-row">
+          <h1>GeminIsland: Audit PT MPF</h1>
+          <span class="badge">KAP Kanaka &amp; Rekan</span>
+        </div>
+        <p class="lede">Simulasi 3D audit siklus penjualan &amp; penagihan PT Medika Prima Farma per 31 Des 2023 (Arens Bab 14 &amp; SA 500).</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Mode panel">
+        <button id="tab-explore" type="button" role="tab" aria-selected="true" aria-controls="explore-panel" onclick="switchTab('explore')">Inspeksi Zona</button>
+        <button id="tab-learn" type="button" role="tab" aria-selected="false" aria-controls="learn-panel" tabindex="-1" onclick="switchTab('learn')">Alur &amp; Simulasi</button>
+      </div>
+
+      <div class="controls" role="group" aria-label="Kontrol simulasi 3D">
+        <button class="btn primary" id="play" type="button" onclick="togglePlay()">Jeda</button>
+        <button class="btn icon" id="prev" type="button" aria-label="Zona sebelumnya" title="Zona sebelumnya" onclick="stepZone(-1)">‹</button>
+        <button class="btn icon" id="next" type="button" aria-label="Zona berikutnya" title="Zona berikutnya" onclick="stepZone(1)">›</button>
+        <button class="btn icon" id="home" type="button" aria-label="Reset tampilan hero" title="Reset tampilan hero (R)" onclick="resetHeroView()">↺</button>
+        <button class="btn toggle" id="xray" type="button" aria-pressed="false" title="Buka atap bangunan (Bedah interior)" onclick="toggleInside()">Bedah</button>
+        <button class="btn toggle" id="pixelToggle" type="button" aria-pressed="true" title="Ganti gaya Classic Pixel Art / Halus" onclick="togglePixelMode()">Piksel</button>
+      </div>
+
+      <div class="flow-switch-wrap">
+        <span class="field-label">Mode Simulasi Alur Transaksi</span>
+        <div class="flow-switch" role="group" aria-label="Mode alur transaksi">
+          <button class="flow-btn" type="button" data-flow="forward" aria-pressed="false" onclick="setFlowMode('forward')">Forward Tracing<br><small>PO → SO → BOL → Jurnal</small></button>
+          <button class="flow-btn" type="button" data-flow="backward" aria-pressed="true" onclick="setFlowMode('backward')">Backward Vouching<br><small>Laporan → INV → BOL → PO</small></button>
+        </div>
+      </div>
+    </div>
+
+    <section id="learn-panel" role="tabpanel" aria-labelledby="tab-learn" hidden>
+      <p class="section-note" id="flowSummaryNote">Audit menguji asersi Keterjadian (Occurrence) mundur dari Jurnal ke BOL &amp; PO.</p>
+      <div class="lesson-steps" role="group" aria-label="Langkah zona berurutan">
+        <button class="step-btn" type="button" data-step="z1" onclick="selectZone('z1', true)">Z1</button>
+        <button class="step-btn" type="button" data-step="z2" onclick="selectZone('z2', true)">Z2</button>
+        <button class="step-btn" type="button" data-step="z3" onclick="selectZone('z3', true)">Z3</button>
+        <button class="step-btn" type="button" data-step="z4" onclick="selectZone('z4', true)">Z4</button>
+        <button class="step-btn" type="button" data-step="z5" onclick="selectZone('z5', true)">Z5</button>
+      </div>
+    </section>
+
+    <section id="explore-panel" role="tabpanel" aria-labelledby="tab-explore">
+      <div class="picker-group">
+        <label class="field-label" for="parts">Inspeksi Zona / Stasiun Audit</label>
+        <select id="parts" onchange="onPickerChange(this.value)">
+          <option value="">Semua Zona (Ikhtisar Siklus)</option>
+          <option value="z1">Zona 1 — Kantor Penjualan &amp; Otorisasi Kredit</option>
+          <option value="z2">Zona 2 — Gudang Farmasi &amp; Staging Area</option>
+          <option value="z3">Zona 3 — Dermaga Ekspedisi &amp; Loading Dock</option>
+          <option value="z4">Zona 4 — Divisi Billing &amp; Kasir Keuangan</option>
+          <option value="z5">Zona 5 — Stasiun Auditor KAP Kanaka &amp; Rekan</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="progress-wrap">
+      <div class="progress-head">
+        <span>Kertas Kerja Terverifikasi</span>
+        <span id="verifyProgressText">0 / 7 temuan</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="verifyProgressFill"></div></div>
+    </div>
+
+    <div class="readout" id="readoutBox">
+      <p class="phase-title" id="phaseTitle">Ikhtisar Pulau Audit GeminIsland</p>
+      <p class="phase-meta" id="phaseMeta">Mode: Backward Vouching · Risiko Pengendalian: TINGGI</p>
+      <p class="explain" id="explainText"></p>
+      <div class="assertion-row" id="assertionTags"></div>
+    </div>
+
+    <button class="link" id="clearPart" type="button" hidden onclick="clearSelection()">← Kembali ke ikhtisar semua zona</button>
+
+    <div class="kpi-grid" id="overviewKpis">
+      <div class="kpi-tile is-alert">
+        <span class="kpi-label">Net Salah Saji (AJE)</span>
+        <span class="kpi-val">+Rp139.000.000</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Penjualan 2023 (Buku)</span>
+        <span class="kpi-val">Rp3.670.000.000</span>
+      </div>
+    </div>
+
+    <div class="finding-list" id="findingList"></div>
+
+    <details class="disclosure help">
+      <summary>Neraca Saldo Siklus &amp; Panduan Navigasi</summary>
+      <div class="disclosure-body">
+        <table class="tb-table" aria-label="Neraca saldo siklus penjualan PT MPF">
+          <thead>
+            <tr><th>Akun</th><th>Nama Akun</th><th class="num">Saldo (Rp)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1-1100</td><td>Kas &amp; Setara Kas</td><td class="num">365.000.000 (D)</td></tr>
+            <tr><td>1-1200</td><td>Piutang Usaha</td><td class="num">1.095.000.000 (D)</td></tr>
+            <tr><td>1-1250</td><td>Cadangan CKPN</td><td class="num">48.000.000 (K)</td></tr>
+            <tr><td>4-1100</td><td>Penjualan Barang</td><td class="num">3.670.000.000 (K)</td></tr>
+            <tr><td>4-1200</td><td>Retur Penjualan</td><td class="num">35.000.000 (D)</td></tr>
+            <tr><td>5-1000</td><td>Beban Pokok (HPP)</td><td class="num">2.450.000.000 (D)</td></tr>
+          </tbody>
+        </table>
+        <p class="section-note"><strong>Pintasan Papan Ketik:</strong> Panah = Orbit · <code>R</code> = Reset View · <code>Spasi</code> = Jeda/Putar · <code>1–5</code> = Pilih Zona · <code>Esc</code> = Ikhtisar.</p>
+        <p class="section-note"><strong>Simplifikasi Model:</strong> Geometri diorama 3D adalah representasi edukatif skala miniatur. Seluruh angka rupiah, nomor dokumen (PO, SO, BOL, INV, BKM, SJ, AJE), dan temuan audit diambil langsung dari Kertas Kerja Pemeriksaan PT Medika Prima Farma (31 Des 2023).</p>
+      </div>
+    </details>
+
+    <p class="sr-only" role="status" aria-live="polite" id="announcer"></p>
+  </aside>
+</main>
+
+<api-shim></api-shim>
+<script>
+// ============================================================================
+// 1. CASE DATA (Grounded in PT Medika Prima Farma Audit Workpapers)
+// ============================================================================
+const ZONES_DATA = {
+  z1: {
+    id: `z1`,
+    order: 1,
+    name: `Zona 1: Kantor Penjualan & Otorisasi Kredit`,
+    shortName: `1. Kantor ERP`,
+    meta: `PharmaFlow ERP v4.2 · PO-RS-091 s.d. PO-AP-552 · SO-9011 s.d. SO-9016`,
+    summary: `Pusat penerimaan Customer Purchase Order (PO) dan evaluasi batas plafon kredit pada sistem PharmaFlow ERP v4.2. Auditor menemukan kelemahan pengendalian (Tests of Controls): pesanan tetap diproses meski melebihi batas kredit tanpa otorisasi Credit Manager.`,
+    assertions: [
+      { label: `Otorisasi Kredit (TOC)`, cls: `warn` },
+      { label: `Kelemahan Sistem ERP`, cls: `err` }
+    ],
+    anchorOffset: [0, 3.3, 0],
+    cameraOffset: [-4.2, 4.4, 5.2],
+    findings: [
+      {
+        id: `TRX-101`,
+        title: `TRX-101 · RS Sehat Sentosa (INV-6011)`,
+        docs: `PO-RS-091 (10/11/23) → SO-9011 (Plafon Rp300jt, Saldo Rp120jt) → BOL-7701`,
+        amountText: `Salah Saji: Rp0`,
+        amountCls: `zero`,
+        desc: `Nilai transaksi Rp50.000.000 (100 Box Spuit & Infus Set) telah dikirim sah (TTD & Cap Pos). Namun pada audit TOC ditemukan plafon sempat terlampaui tanpa paraf Credit Manager.`,
+        aje: `Tidak ada AJE moneter. Rekomendasi: Perketat prosedur otorisasi manual Credit Manager.`
+      },
+      {
+        id: `TRX-102`,
+        title: `TRX-102 · Apotek Medika Sejahtera (INV-6012)`,
+        docs: `PO-AP-441 (15/12/23) → SO-9012 (WARNING Over Limit) → BOL-7702`,
+        amountText: `Salah Saji: Rp0`,
+        amountCls: `zero`,
+        desc: `Saldo awal Rp140jt + SO baru Rp45jt = Rp185jt (melampaui plafon Rp150jt). Sistem memunculkan WARNING namun order lolos bypass limit tanpa persetujuan manual.`,
+        aje: `Tidak ada AJE moneter. Rekomendasi: Aktifkan automated credit block pada PharmaFlow ERP v4.2.`
+      }
+    ]
+  },
+  z2: {
+    id: `z2`,
+    order: 2,
+    name: `Zona 2: Gudang Farmasi & Staging Area`,
+    shortName: `2. Gudang Farmasi`,
+    meta: `Surat Jalan (BOL-7701 s.d. BOL-7706) · Kontrol Fisik Persediaan`,
+    summary: `Area penyimpanan dan penyiapan barang farmasi serta penerbitan Surat Jalan (Bill of Lading). Pencocokan fisik gudang terhadap faktur membongkar penjualan fiktif Bill & Hold tanpa pengiriman dan selisih kuantitas kirim.`,
+    assertions: [
+      { label: `Keterjadian (Occurrence)`, cls: `err` },
+      { label: `Keakurasian (Accuracy)`, cls: `err` }
+    ],
+    anchorOffset: [0, 3.3, 0],
+    cameraOffset: [0.6, 4.6, 5.4],
+    findings: [
+      {
+        id: `TRX-103`,
+        title: `TRX-103 · RS Husada Bunda — Penjualan Fiktif (Bill & Hold)`,
+        docs: `PO-RS-102 (24/12/23) → SO-9013 → BOL-7703 (NIHIL) → INV-6013`,
+        amountText: `Overstatement +Rp150.000.000`,
+        amountCls: `over`,
+        desc: `Faktur INV-6013 (1 Unit Alat USG Rp150jt) sudah dibukukan pada SJ-1203 (26/12/23), padahal BOL tidak pernah terbit dan barang fisik masih tersimpan di gudang (tampak blok merah di dalam gudang).`,
+        aje: `AJE-01: (Dr.) Penjualan Rp150.000.000 / (Cr.) Piutang Usaha Rp150.000.000`
+      },
+      {
+        id: `TRX-104`,
+        title: `TRX-104 · Klinik Pratama Sehat — Selisih Kuantitas Kirim`,
+        docs: `PO-KL-008 → SO-9014 → BOL-7704 (Kirim 70 btl) vs INV-6014 (Tagih 100 btl)`,
+        amountText: `Overstatement +Rp24.000.000`,
+        amountCls: `over`,
+        desc: `Catatan gudang & Sicepat Cargo pada BOL-7704 hanya mengirim 70 botol Paracetamol Cair @Rp800.000 (Rp56.000.000), tetapi bagian billing menagih 100 botol (Rp80.000.000).`,
+        aje: `AJE-02: (Dr.) Penjualan Rp24.000.000 / (Cr.) Piutang Usaha Rp24.000.000`
+      }
+    ]
+  },
+  z3: {
+    id: `z3`,
+    order: 3,
+    name: `Zona 3: Dermaga Ekspedisi & Loading Dock`,
+    shortName: `3. Dermaga Logistik`,
+    meta: `FOB Shipping Point · Pengiriman 31 Des 2023 vs Penagihan Jan 2024`,
+    summary: `Titik serah terima barang ke ekspedisi eksternal (PT Pos Logistik, JNE, Sicepat, Indah Logistik). Berdasarkan PSAK 72 & syarat FOB Shipping Point, pengakuan pendapatan terjadi saat barang diserahkan ke kurir independen.`,
+    assertions: [
+      { label: `Pisah Batas (Cutoff)`, cls: `warn` },
+      { label: `Kelengkapan (Completeness)`, cls: `info` }
+    ],
+    anchorOffset: [0, 3.1, 0],
+    cameraOffset: [-2.8, 4.2, 5.2],
+    findings: [
+      {
+        id: `TRX-105`,
+        title: `TRX-105 · RS Ibu & Anak Bunda — Kesalahan Cutoff Akhir Tahun`,
+        docs: `PO-RS-115 (30/12/23) → BOL-7705 (31/12/23 pk 14.30) → INV-6015 (04/01/24)`,
+        amountText: `Understatement -Rp60.000.000`,
+        amountCls: `under`,
+        desc: `200 Strip Antibiotik Cefixime (@Rp300.000 = Rp60jt) diserahkan ke Indah Logistik pada 31/12/2023 pukul 14.30 (FOB Shipping Point), namun baru difakturkan dan dicatat di buku 2024.`,
+        aje: `AJE-03: (Dr.) Piutang Usaha Rp60.000.000 / (Cr.) Penjualan Rp60.000.000`
+      }
+    ]
+  },
+  z4: {
+    id: `z4`,
+    order: 4,
+    name: `Zona 4: Divisi Billing & Kasir Keuangan`,
+    shortName: `4. Billing & Kasir`,
+    meta: `Jurnal Penjualan (SJ Des Rp485jt) · Jurnal Kas (CRJ Des Rp175jt) · Rek BCA 882-0192-881`,
+    summary: `Pusat penerbitan faktur (INV-6011 s.d. 6016), pencatatan jurnal penjualan, dan penerimaan pelunasan piutang. Ditemukan duplikasi posting faktur serta praktik lapping dan penggelapan kas oleh oknum kasir.`,
+    assertions: [
+      { label: `Keterjadian & Posting`, cls: `err` },
+      { label: `Fraud Kas (Lapping)`, cls: `err` }
+    ],
+    anchorOffset: [0, 3.2, 0],
+    cameraOffset: [3.6, 4.2, 5.4],
+    findings: [
+      {
+        id: `TRX-106`,
+        title: `TRX-106 · Apotek Cemerlang — Pencatatan Ganda (Duplicate Posting)`,
+        docs: `PO-AP-552 → BOL-7706 (30 Set Perban) → INV-6016 tercatat di SJ-1205 & SJ-1206`,
+        amountText: `Overstatement +Rp25.000.000`,
+        amountCls: `over`,
+        desc: `Faktur sah INV-6016 senilai Rp25.000.000 diposting dua kali berturut-turut di Jurnal Penjualan Desember (baris SJ-1205 dan SJ-1206), sehingga piutang & penjualan tercatat Rp50.000.000.`,
+        aje: `AJE-04: (Dr.) Penjualan Rp25.000.000 / (Cr.) Piutang Usaha Rp25.000.000`
+      },
+      {
+        id: `BKM-LAPPING`,
+        title: `BKM-8803 s.d. BKM-8805 · Lapping & Penggelapan Kasir`,
+        docs: `Mutasi BCA CLR-CHK-11029 (18/12) & TRF-BCA-99411 (30/12) vs CRJ & Subledger`,
+        amountText: `Selisih Gelap Rp20.000.000`,
+        amountCls: `over`,
+        desc: `1) Cek Klinik Sehat Rp20jt (BKM-8803) dikreditkan ke Apotek Sejahtera; 2) Dana RS Mitra Rp20jt dipakai tutup Klinik Sehat (BKM-8804); 3) Transfer RS Mitra Mulia Rp25jt (TRF-BCA-99411) hanya dibukukan Rp5jt pada BKM-8805.`,
+        aje: `Investigasi khusus fraud kasir, rekonsiliasi bank BCA & pemisahan tugas penagihan–pencatatan.`
+      }
+    ]
+  },
+  z5: {
+    id: `z5`,
+    order: 5,
+    name: `Zona 5: Stasiun Kerja Auditor KAP Kanaka & Rekan`,
+    shortName: `5. Auditor KAP`,
+    meta: `KKP Siklus Penjualan · Konfirmasi Positif · 4 Usulan AJE`,
+    summary: `Pusat konsolidasi Kertas Kerja Pemeriksaan (KKP), verifikasi konfirmasi eksternal piutang, dan penyusunan Usulan Jurnal Penyesuaian (AJE). Pengendalian internal dinilai lemah sehingga Control Risk ditetapkan TINGGI.`,
+    assertions: [
+      { label: `Control Risk: TINGGI`, cls: `err` },
+      { label: `Perluas Konfirmasi (Arens Bab 16)`, cls: `info` }
+    ],
+    anchorOffset: [0, 3.4, 0],
+    cameraOffset: [0.2, 4.2, 5.5],
+    findings: [
+      {
+        id: `AJE-SUMMARY`,
+        title: `Rekapitulasi 4 Usulan AJE & Implikasi Prosedur Lanjutan`,
+        docs: `AJE-01 (+150jt) + AJE-02 (+24jt) - AJE-03 (60jt) + AJE-04 (+25jt)`,
+        amountText: `Koreksi Neto: Rp139.000.000`,
+        amountCls: `over`,
+        desc: `Penjualan dan Piutang Usaha mengalami lebih catat (Overstatement) neto sebesar Rp139.000.000 (Nilai Buku sampel Rp325jt → Nilai Audit Rp236jt). Subledger piutang klien juga masih mengandung #ERROR! karena CRJ Des Rp175jt belum terposting.`,
+        aje: `Total Penyesuaian: (Dr.) Penjualan Rp139.000.000 neto / (Cr.) Piutang Usaha Rp139.000.000 neto. Wajib perluas sampel konfirmasi positif piutang & uji cutoff.`
+      }
+    ]
+  }
+};
+
+const FLOW_MODES = {
+  forward: {
+    title: `Forward Tracing (Siklus Akuntansi)`,
+    meta: `Arah: PO (Z1) → Gudang/BOL (Z2) → Dermaga (Z3) → Billing/Jurnal (Z4) → KKP (Z5)`,
+    summary: `Penelusuran maju dari dokumen pengiriman fisik (Bill of Lading) ke Jurnal Penjualan untuk menguji asersi Kelengkapan (Completeness) dan mendeteksi kurang saji seperti TRX-105 (FOB Shipping Point 31 Des yang telat dibukukan di Jan 2024).`,
+    shortPill: `FORWARD TRACING`
+  },
+  backward: {
+    title: `Backward Vouching (Siklus Audit)`,
+    meta: `Arah: KKP/Laporan (Z5) → Billing/Jurnal (Z4) → BOL/Gudang (Z2/Z3) → PO (Z1)`,
+    summary: `Pengujian mundur dari catatan Laporan Keuangan & Jurnal Penjualan menuju dokumen sumber (BOL & PO) untuk menguji asersi Keterjadian (Occurrence) dan membongkar lebih saji seperti TRX-103 (Bill & Hold fiktif), TRX-104 (selisih qty), dan TRX-106 (posting ganda).`,
+    shortPill: `BACKWARD VOUCHING`
+  }
+};
+
+// ============================================================================
+// 2. APPLICATION STATE & PERSISTENCE
+// ============================================================================
+const appState = {
+  selectedZone: null,
+  flowMode: `backward`,
+  activeTab: `explore`,
+  isPlaying: true,
+  insideMode: false,
+  pixelMode: true,
+  verifiedIds: [],
+  t: 0
+};
+
+const ALL_FINDING_IDS = [`TRX-101`, `TRX-102`, `TRX-103`, `TRX-104`, `TRX-105`, `TRX-106`, `BKM-LAPPING`];
+
+async function initPersistence() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== `function`) return;
+  try {
+    const saved = await window.notebookAppApi.getAppState();
+    if (saved && typeof saved === `object`) {
+      if (saved.flowMode === `forward` || saved.flowMode === `backward`) appState.flowMode = saved.flowMode;
+      if (saved.selectedZone && ZONES_DATA[saved.selectedZone]) appState.selectedZone = saved.selectedZone;
+      if (typeof saved.insideMode === `boolean`) appState.insideMode = saved.insideMode;
+      if (typeof saved.pixelMode === `boolean`) appState.pixelMode = saved.pixelMode;
+      if (Array.isArray(saved.verifiedIds)) {
+        appState.verifiedIds = saved.verifiedIds.filter((id) => ALL_FINDING_IDS.includes(id));
+      }
+      applyStateToUI();
+    }
+  } catch (err) {
+    // Graceful fallback if API shim is inactive
+  }
+}
+
+function savePersistence() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+  try {
+    window.notebookAppApi.setAppState({
+      flowMode: appState.flowMode,
+      selectedZone: appState.selectedZone,
+      insideMode: appState.insideMode,
+      pixelMode: appState.pixelMode,
+      verifiedIds: appState.verifiedIds
+    });
+  } catch (err) {
+    // Ignore storage errors
+  }
+}
+
+// ============================================================================
+// 3. THREE.JS 3D DIORAMA ENGINE ("GeminIsland")
+// ============================================================================
+let scene, camera, renderer;
+let islandRoot;
+const zoneGroups = {};
+const zoneShellMeshes = {};
+const zoneOriginalMaterials = new Map();
+const zoneHighlightOverlays = new Map();
+let packetPool = [];
+let flowChevrons = [];
+let truckObj = null;
+let lappingTokens = [];
+let warningBeacon = null;
+let cutoffSign = null;
+let billHoldCrate = null;
+let waterMesh = null;
+let forwardCurve = null;
+let backwardCurve = null;
+
+// Orbit & Camera state
+const HERO_POS = new THREE.Vector3(14.5, 12.2, 16.5);
+const HERO_TARGET = new THREE.Vector3(0, 0.4, 0.2);
+const camSpherical = new THREE.Spherical();
+const camTarget = HERO_TARGET.clone();
+const currentCamPos = HERO_POS.clone();
+let focusTween = null;
+
+const pointerState = {
+  down: false,
+  button: 0,
+  startX: 0,
+  startY: 0,
+  lastX: 0,
+  lastY: 0,
+  movedDist: 0,
+  pointers: new Map(),
+  lastPinchDist: 0
+};
+
+const raycaster = new THREE.Raycaster();
+const ndcPointer = new THREE.Vector2();
+const reducedMotionQuery = window.matchMedia(`(prefers-reduced-motion: reduce)`);
+
+function makePixelTexture(drawFn, w, h) {
+  const cvs = document.createElement(`canvas`);
+  cvs.width = w;
+  cvs.height = h;
+  const ctx = cvs.getContext(`2d`);
+  drawFn(ctx, w, h);
+  const tex = new THREE.CanvasTexture(cvs);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSoftShadowTexture() {
+  const cvs = document.createElement(`canvas`);
+  cvs.width = 64;
+  cvs.height = 64;
+  const ctx = cvs.getContext(`2d`);
+  const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  g.addColorStop(0, `rgba(24, 24, 27, 0.34)`);
+  g.addColorStop(0.6, `rgba(24, 24, 27, 0.12)`);
+  g.addColorStop(1, `rgba(24, 24, 27, 0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cvs);
+  return tex;
+}
+
+function addInkOutline(mesh, thickness = 1.035) {
+  const outlineMat = new THREE.MeshBasicMaterial({
+    color: 0x1e293b,
+    side: THREE.BackSide
+  });
+  const outline = new THREE.Mesh(mesh.geometry, outlineMat);
+  outline.scale.setScalar(thickness);
+  outline.userData.isOutline = true;
+  mesh.add(outline);
+}
+
+function createMiniaturePerson(shirtColor, pantsColor, hasClipboard) {
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshLambertMaterial({ color: 0xf1c27d });
+  const shirtMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+  const pantsMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+  const hairMat = new THREE.MeshLambertMaterial({ color: 0x27272a });
+
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.12), pantsMat);
+  legL.position.set(-0.08, 0.14, 0);
+  legL.castShadow = true;
+  const legR = legL.clone();
+  legR.position.x = 0.08;
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.18), shirtMat);
+  torso.position.set(0, 0.45, 0);
+  torso.castShadow = true;
+
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.1), shirtMat);
+  armL.position.set(-0.22, 0.44, 0);
+  const armR = armL.clone();
+  armR.position.x = 0.22;
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), skinMat);
+  head.position.set(0, 0.76, 0);
+  head.castShadow = true;
+
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.26), hairMat);
+  hair.position.set(0, 0.87, -0.01);
+
+  g.add(legL, legR, torso, armL, armR, head, hair);
+
+  if (hasClipboard) {
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.03, 0.24),
+      new THREE.MeshLambertMaterial({ color: 0xfef3c7 })
+    );
+    board.position.set(0.2, 0.42, 0.18);
+    board.rotation.x = -0.35;
+    g.add(board);
+  }
+  return g;
+}
+
+function initThreeScene() {
+  const canvas = document.getElementById(`stage`);
+  const wrap = document.getElementById(`stageWrap`);
+  if (!canvas || !wrap || typeof THREE === `undefined`) return;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf7f7f5);
+
+  const w = Math.max(wrap.clientWidth, 320);
+  const h = Math.max(wrap.clientHeight, 260);
+  camera = new THREE.PerspectiveCamera(28, w / h, 0.5, 120);
+  camera.position.copy(HERO_POS);
+  camera.lookAt(HERO_TARGET);
+
+  const offset = HERO_POS.clone().sub(HERO_TARGET);
+  camSpherical.setFromVector3(offset);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: `high-performance` });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  updateRendererSize();
+
+  // 3-Point Lighting
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.95);
+  keyLight.position.set(14, 22, 12);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 55;
+  keyLight.shadow.camera.left = -13;
+  keyLight.shadow.camera.right = 13;
+  keyLight.shadow.camera.top = 13;
+  keyLight.shadow.camera.bottom = -13;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.65);
+  rimLight.position.set(-14, 10, -12);
+  scene.add(rimLight);
+
+  islandRoot = new THREE.Group();
+  scene.add(islandRoot);
+
+  const shadowTex = makeSoftShadowTexture();
+
+  // Base Island Slab & Geological Strata
+  buildIslandBase(shadowTex);
+
+  // Build 5 Interactive Thematic Zones
+  buildZone1Office();
+  buildZone2Warehouse();
+  buildZone3Dock(shadowTex);
+  buildZone4Billing();
+  buildZone5Auditor();
+
+  // Connecting Roads & Animated Causal Flow Particles
+  buildTransactionFlowRoutes();
+
+  // Snapshot original materials per zone for safe reversible highlight/dimming
+  Object.keys(zoneGroups).forEach((zid) => {
+    const mats = [];
+    zoneGroups[zid].traverse((obj) => {
+      if (obj.isMesh && !obj.userData.isOutline) {
+        mats.push({ mesh: obj, material: obj.material });
+      }
+    });
+    zoneOriginalMaterials.set(zid, mats);
+  });
+
+  // ResizeObserver for crisp layout adaptation
+  const ro = new ResizeObserver(() => updateRendererSize());
+  ro.observe(wrap);
+
+  bindStageEvents(canvas);
+  animateLoop();
+}
+
+function updateRendererSize() {
+  const wrap = document.getElementById(`stageWrap`);
+  if (!wrap || !renderer || !camera) return;
+  const w = Math.max(wrap.clientWidth, 100);
+  const h = Math.max(wrap.clientHeight, 100);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+
+  if (appState.pixelMode) {
+    // Classic Pixel Art crisp low-res buffer (~0.48x CSS) upscaled via pixelated CSS
+    const scale = 0.48;
+    renderer.setPixelRatio(1);
+    renderer.setSize(Math.max(160, Math.round(w * scale)), Math.max(120, Math.round(h * scale)), false);
+  } else {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+  }
+}
+
+function buildIslandBase(shadowTex) {
+  // Ground floor pixel texture
+  const groundTex = makePixelTexture((ctx, w, h) => {
+    ctx.fillStyle = `#e6e8e3`;
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        if ((x + y) % 8 === 0) {
+          ctx.fillStyle = `#dcdfd8`;
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+    }
+    // Perimeter grass border
+    ctx.fillStyle = `#7a9a5b`;
+    ctx.fillRect(0, 0, w, 6);
+    ctx.fillRect(0, h - 6, w, 6);
+    ctx.fillRect(0, 0, 6, h);
+    ctx.fillRect(w - 6, 0, 6, h);
+  }, 128, 96);
+
+  // Soft ground shadow beneath island
+  const groundShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(20.5, 15.2),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false })
+  );
+  groundShadow.rotation.x = -Math.PI / 2;
+  groundShadow.position.set(0.3, -1.42, 0.4);
+  islandRoot.add(groundShadow);
+
+  // Top surface deck (L-shaped around harbor bay on front-right)
+  const topSlab = new THREE.Mesh(
+    new THREE.BoxGeometry(17.5, 0.36, 12.5),
+    new THREE.MeshLambertMaterial({ map: groundTex })
+  );
+  topSlab.position.set(0, -0.18, 0);
+  topSlab.receiveShadow = true;
+  islandRoot.add(topSlab);
+
+  // Geological strata mid-crust
+  const midCrust = new THREE.Mesh(
+    new THREE.BoxGeometry(17.2, 0.45, 12.2),
+    new THREE.MeshLambertMaterial({ color: 0xb08968 })
+  );
+  midCrust.position.set(0, -0.58, 0);
+  midCrust.castShadow = true;
+  midCrust.receiveShadow = true;
+  islandRoot.add(midCrust);
+
+  // Deep slate bedrock
+  const bedRock = new THREE.Mesh(
+    new THREE.BoxGeometry(16.7, 0.55, 11.7),
+    new THREE.MeshLambertMaterial({ color: 0x334155 })
+  );
+  bedRock.position.set(0, -1.08, 0);
+  bedRock.castShadow = true;
+  islandRoot.add(bedRock);
+
+  // Harbor Water Bay (front-right corner flush on top of recessed harbor pocket)
+  const waterTex = makePixelTexture((ctx, w, h) => {
+    ctx.fillStyle = `#0284c7`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = `#38bdf8`;
+    for (let y = 4; y < h; y += 10) {
+      for (let x = 2; x < w; x += 14) {
+        ctx.fillRect(x + (y % 4), y, 6, 2);
+      }
+    }
+  }, 64, 48);
+
+  waterMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(6.4, 0.12, 5.2),
+    new THREE.MeshLambertMaterial({ map: waterTex })
+  );
+  waterMesh.position.set(5.45, 0.02, 3.55);
+  waterMesh.receiveShadow = true;
+  islandRoot.add(waterMesh);
+
+  // Concrete Quay Wall along harbor
+  const quayEdgeH = new THREE.Mesh(
+    new THREE.BoxGeometry(6.6, 0.24, 0.25),
+    new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+  );
+  quayEdgeH.position.set(5.4, 0.1, 0.92);
+  quayEdgeH.receiveShadow = true;
+  islandRoot.add(quayEdgeH);
+
+  const quayEdgeV = new THREE.Mesh(
+    new THREE.BoxGeometry(0.25, 0.24, 5.3),
+    new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+  );
+  quayEdgeV.position.set(2.22, 0.1, 3.55);
+  quayEdgeV.receiveShadow = true;
+  islandRoot.add(quayEdgeV);
+
+  // Paved logistics road pads connecting zones
+  const roadMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
+  const roadMainH = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.04, 1.3), roadMat);
+  roadMainH.position.set(-0.2, 0.02, -0.35);
+  roadMainH.receiveShadow = true;
+  const roadBranchL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.04, 5.6), roadMat);
+  roadBranchL.position.set(-5.0, 0.02, -0.2);
+  roadBranchL.receiveShadow = true;
+  const roadBranchC = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.04, 5.8), roadMat);
+  roadBranchC.position.set(0.2, 0.02, -0.2);
+  roadBranchC.receiveShadow = true;
+  islandRoot.add(roadMainH, roadBranchL, roadBranchC);
+
+  // Miniature pixel-style trees on island corners
+  const treeCoords = [[-7.9, -5.3], [7.9, -5.3], [-7.9, 5.3], [-2.5, -5.4], [3.5, -5.4]];
+  treeCoords.forEach(([tx, tz]) => {
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.65, 0.28),
+      new THREE.MeshLambertMaterial({ color: 0x78350f })
+    );
+    trunk.position.y = 0.32;
+    trunk.castShadow = true;
+    const crown1 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.85, 0.95),
+      new THREE.MeshLambertMaterial({ color: 0x4d7c0f })
+    );
+    crown1.position.y = 0.95;
+    crown1.castShadow = true;
+    const crown2 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, 0.45, 0.65),
+      new THREE.MeshLambertMaterial({ color: 0x65a30d })
+    );
+    crown2.position.y = 1.5;
+    crown2.castShadow = true;
+    tree.add(trunk, crown1, crown2);
+    tree.position.set(tx, 0, tz);
+    islandRoot.add(tree);
+  });
+}
+
+function registerZoneMesh(zoneId, group, isShell = false) {
+  group.traverse((obj) => {
+    if (obj.isMesh && !obj.userData.isOutline) {
+      obj.userData.zoneId = zoneId;
+      if (isShell) {
+        obj.userData.isShell = true;
+        if (!zoneShellMeshes[zoneId]) zoneShellMeshes[zoneId] = [];
+        zoneShellMeshes[zoneId].push(obj);
+      }
+    }
+  });
+}
+
+function buildZone1Office() {
+  const g = new THREE.Group();
+  g.position.set(-5.2, 0, -3.4);
+
+  // Plinth
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(4.1, 0.18, 3.2),
+    new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+  );
+  plinth.position.y = 0.09;
+  plinth.receiveShadow = true;
+  g.add(plinth);
+
+  // Back & Left Interior Walls (always visible)
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(3.7, 1.9, 0.16), wallMat);
+  backWall.position.set(0, 1.13, -1.25);
+  backWall.castShadow = true;
+  backWall.receiveShadow = true;
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.9, 2.7), wallMat);
+  leftWall.position.set(-1.77, 1.13, 0);
+  leftWall.castShadow = true;
+  g.add(backWall, leftWall);
+
+  // Interior ERP PharmaFlow v4.2 Desks & Over-Limit Alert Screen
+  const deskMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+  const desk1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 0.7), deskMat);
+  desk1.position.set(-0.85, 0.4, -0.4);
+  desk1.castShadow = true;
+  const desk2 = desk1.clone();
+  desk2.position.set(0.75, 0.4, -0.4);
+  g.add(desk1, desk2);
+
+  const erpTex = makePixelTexture((ctx, w, h) => {
+    ctx.fillStyle = `#0f172a`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = `#ef4444`;
+    ctx.fillRect(4, 4, w - 8, 8);
+    ctx.fillStyle = `#f59e0b`;
+    ctx.fillRect(4, 16, 20, 4);
+    ctx.fillStyle = `#22c55e`;
+    ctx.fillRect(4, 24, 30, 4);
+  }, 48, 32);
+
+  const screen1 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 0.48, 0.08),
+    new THREE.MeshLambertMaterial({ map: erpTex, emissive: 0x450a0a, emissiveIntensity: 0.4 })
+  );
+  screen1.position.set(-0.85, 0.9, -0.45);
+  const screen2 = screen1.clone();
+  screen2.position.set(0.75, 0.9, -0.45);
+  g.add(screen1, screen2);
+
+  // Two office staff figures (Sales & Credit Manager)
+  const p1 = createMiniaturePerson(0x2563eb, 0x1e293b, false);
+  p1.position.set(-0.85, 0.18, 0.3);
+  p1.rotation.y = Math.PI;
+  const p2 = createMiniaturePerson(0x0284c7, 0x334155, true);
+  p2.position.set(0.75, 0.18, 0.35);
+  p2.rotation.y = Math.PI;
+  g.add(p1, p2);
+
+  // Cutaway Shell: Front facade + Teal Roof
+  const shellGroup = new THREE.Group();
+  const frontWallL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 0.16), wallMat);
+  frontWallL.position.set(-1.3, 1.13, 1.25);
+  const frontWallR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 0.16), wallMat);
+  frontWallR.position.set(1.3, 1.13, 1.25);
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.9, 2.7), wallMat);
+  rightWall.position.set(1.77, 1.13, 0);
+  const glass = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 1.3, 0.08),
+    new THREE.MeshLambertMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55 })
+  );
+  glass.position.set(0, 1.15, 1.25);
+
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(4.0, 0.28, 3.0),
+    new THREE.MeshLambertMaterial({ color: 0x0f62fe })
+  );
+  roof.position.set(0, 2.22, 0);
+  roof.castShadow = true;
+  addInkOutline(roof, 1.025);
+
+  const roofTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(3.5, 0.18, 2.5),
+    new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
+  );
+  roofTrim.position.set(0, 2.42, 0);
+
+  shellGroup.add(frontWallL, frontWallR, rightWall, glass, roof, roofTrim);
+  registerZoneMesh(`z1`, shellGroup, true);
+  g.add(shellGroup);
+
+  // Floating Credit-Bypass Warning Beacon
+  warningBeacon = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.28, 0),
+    new THREE.MeshLambertMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.65 })
+  );
+  warningBeacon.position.set(0.85, 2.85, 0.2);
+  addInkOutline(warningBeacon, 1.1);
+  g.add(warningBeacon);
+
+  registerZoneMesh(`z1`, g, false);
+  zoneGroups.z1 = g;
+  islandRoot.add(g);
+}
+
+function buildZone2Warehouse() {
+  const g = new THREE.Group();
+  g.position.set(0.4, 0, -3.4);
+
+  const floor = new THREE.Mesh(
+    new THREE.BoxGeometry(4.6, 0.16, 3.4),
+    new THREE.MeshLambertMaterial({ color: 0xd1d5db })
+  );
+  floor.position.y = 0.08;
+  floor.receiveShadow = true;
+  g.add(floor);
+
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.1, 0.16), wallMat);
+  backW.position.set(0, 1.2, -1.4);
+  backW.castShadow = true;
+  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 2.9), wallMat);
+  sideL.position.set(-2.05, 1.2, 0);
+  sideL.castShadow = true;
+  g.add(backW, sideL);
+
+  // Storage Racks inside Warehouse
+  const rackMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+  const boxBlueMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6 });
+  const boxGreenMat = new THREE.MeshLambertMaterial({ color: 0x10b981 });
+
+  [-1.2, 1.1].forEach((rx) => {
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.6), rackMat);
+    rack.position.set(rx, 0.9, -0.85);
+    rack.castShadow = true;
+    g.add(rack);
+    for (let i = 0; i < 3; i++) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.32), i % 2 === 0 ? boxBlueMat : boxGreenMat);
+      box.position.set(rx - 0.3 + i * 0.3, 0.55 + (i % 2) * 0.55, -0.45);
+      box.castShadow = true;
+      g.add(box);
+    }
+  });
+
+  // Quarantined Fictitious Bill & Hold USG Crate (TRX-103: still in warehouse!)
+  billHoldCrate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.75, 0.72, 0.75),
+    new THREE.MeshLambertMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.45 })
+  );
+  billHoldCrate.position.set(0.05, 0.52, -0.35);
+  billHoldCrate.castShadow = true;
+  addInkOutline(billHoldCrate, 1.06);
+  g.add(billHoldCrate);
+
+  // Staging Pallet outside bay (TRX-104: 70 bottles shipped vs 100 billed)
+  const pallet = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 0.12, 0.7),
+    new THREE.MeshLambertMaterial({ color: 0xb45309 })
+  );
+  pallet.position.set(1.25, 0.22, 1.15);
+  g.add(pallet);
+  for (let i = 0; i < 4; i++) {
+    const c = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.3, 0.28),
+      new THREE.MeshLambertMaterial({ color: 0xf59e0b })
+    );
+    c.position.set(1.05 + (i % 2) * 0.4, 0.43 + Math.floor(i / 2) * 0.31, 1.15);
+    c.castShadow = true;
+    g.add(c);
+  }
+
+  // Warehouse Clerk Figure
+  const clerk = createMiniaturePerson(0xf97316, 0x1e293b, true);
+  clerk.position.set(-0.7, 0.16, 1.05);
+  clerk.rotation.y = 0.4;
+  g.add(clerk);
+
+  // Cutaway Shell: Right Wall, Front Header & Corrugated Warehouse Roof
+  const shellGroup = new THREE.Group();
+  const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 2.9), wallMat);
+  sideR.position.set(2.05, 1.2, 0);
+  const frontL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 0.16), wallMat);
+  frontL.position.set(-1.5, 1.2, 1.38);
+  const frontR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 0.16), wallMat);
+  frontR.position.set(1.5, 1.2, 1.38);
+  const frontHeader = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.55, 0.16), wallMat);
+  frontHeader.position.set(0, 1.97, 1.38);
+
+  const roofTex = makePixelTexture((ctx, w, h) => {
+    ctx.fillStyle = `#334155`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = `#475569`;
+    for (let x = 0; x < w; x += 6) ctx.fillRect(x, 0, 3, h);
+    // Medical cross emblem
+    ctx.fillStyle = `#ef4444`;
+    ctx.fillRect(28, 12, 8, 24);
+    ctx.fillRect(20, 20, 24, 8);
+  }, 64, 48);
+
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(4.5, 0.28, 3.2),
+    new THREE.MeshLambertMaterial({ map: roofTex })
+  );
+  roof.position.set(0, 2.38, 0);
+  roof.castShadow = true;
+  addInkOutline(roof, 1.025);
+
+  shellGroup.add(sideR, frontL, frontR, frontHeader, roof);
+  registerZoneMesh(`z2`, shellGroup, true);
+  g.add(shellGroup);
+
+  registerZoneMesh(`z2`, g, false);
+  zoneGroups.z2 = g;
+  islandRoot.add(g);
+}
+
+function buildZone3Dock(shadowTex) {
+  const g = new THREE.Group();
+  g.position.set(5.4, 0, -0.7);
+
+  // Loading Dock Platform & Safety Yellow Bumper
+  const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(4.2, 0.38, 3.0),
+    new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+  );
+  platform.position.y = 0.19;
+  platform.receiveShadow = true;
+  platform.castShadow = true;
+  g.add(platform);
+
+  const stripeTex = makePixelTexture((ctx, w, h) => {
+    ctx.fillStyle = `#f59e0b`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = `#18181b`;
+    for (let x = 0; x < w; x += 12) ctx.fillRect(x, 0, 6, h);
+  }, 64, 16);
+
+  const bumper = new THREE.Mesh(
+    new THREE.BoxGeometry(4.22, 0.14, 0.16),
+    new THREE.MeshLambertMaterial({ map: stripeTex })
+  );
+  bumper.position.set(0, 0.34, 1.48);
+  g.add(bumper);
+
+  // Small Dispatch Canopy (non-blocking)
+  const canopy = new THREE.Mesh(
+    new THREE.BoxGeometry(2.2, 0.14, 1.6),
+    new THREE.MeshLambertMaterial({ color: 0xd97706 })
+  );
+  canopy.position.set(-0.9, 1.85, -0.4);
+  canopy.castShadow = true;
+  addInkOutline(canopy, 1.03);
+  const post1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.5, 0.14), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+  post1.position.set(-1.85, 1.1, -1.05);
+  const post2 = post1.clone();
+  post2.position.set(-1.85, 1.1, 0.25);
+  g.add(canopy, post1, post2);
+
+  // Cefixime Crates for BOL-7705 (TRX-105 FOB Shipping Point 31/12/23)
+  for (let i = 0; i < 3; i++) {
+    const crate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.42, 0.45),
+      new THREE.MeshLambertMaterial({ color: 0x0284c7 })
+    );
+    crate.position.set(-1.1 + i * 0.52, 0.59, -0.35);
+    crate.castShadow = true;
+    g.add(crate);
+  }
+
+  // Animated Expedition Courier Truck (Indah Logistik BOL-7705)
+  truckObj = new THREE.Group();
+  const truckShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.3, 1.3),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.45, depthWrite: false })
+  );
+  truckShadow.rotation.x = -Math.PI / 2;
+  truckShadow.position.y = 0.02;
+  truckObj.add(truckShadow);
+
+  const cargo = new THREE.Mesh(
+    new THREE.BoxGeometry(1.45, 0.92, 0.96),
+    new THREE.MeshLambertMaterial({ color: 0xf59e0b })
+  );
+  cargo.position.set(-0.25, 0.66, 0);
+  cargo.castShadow = true;
+  addInkOutline(cargo, 1.03);
+
+  const cab = new THREE.Mesh(
+    new THREE.BoxGeometry(0.68, 0.72, 0.9),
+    new THREE.MeshLambertMaterial({ color: 0xf8fafc })
+  );
+  cab.position.set(0.8, 0.56, 0);
+  cab.castShadow = true;
+  addInkOutline(cab, 1.03);
+
+  const windshield = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.34, 0.76),
+    new THREE.MeshLambertMaterial({ color: 0x38bdf8 })
+  );
+  windshield.position.set(1.13, 0.68, 0);
+
+  const wheelGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.14, 12);
+  wheelGeo.rotateX(Math.PI / 2);
+  const wheelMat = new THREE.MeshLambertMaterial({ color: 0x18181b });
+  [[-0.65, -0.45], [-0.65, 0.45], [0.75, -0.45], [0.75, 0.45]].forEach(([wx, wz]) => {
+    const wh = new THREE.Mesh(wheelGeo, wheelMat);
+    wh.position.set(wx, 0.2, wz);
+    truckObj.add(wh);
+  });
+
+  truckObj.add(cargo, cab, windshield);
+  truckObj.position.set(0.85, 0.38, 0.55);
+  truckObj.rotation.y = Math.PI;
+  g.add(truckObj);
+
+  // Cutoff Beacon (31/12 -> 04/01)
+  cutoffSign = new THREE.Mesh(
+    new THREE.BoxGeometry(0.6, 0.6, 0.16),
+    new THREE.MeshLambertMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.4 })
+  );
+  cutoffSign.position.set(0.95, 2.25, 0.4);
+  addInkOutline(cutoffSign, 1.08);
+  g.add(cutoffSign);
+
+  // Dock Operator
+  const loader = createMiniaturePerson(0xeab308, 0x1e293b, true);
+  loader.position.set(-0.2, 0.38, 0.85);
+  g.add(loader);
+
+  registerZoneMesh(`z3`, g, false);
+  zoneGroups.z3 = g;
+  islandRoot.add(g);
+}
+
+function buildZone4Billing() {
+  const g = new THREE.Group();
+  g.position.set(-5.0, 0, 2.8);
+
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(4.0, 0.18, 3.2),
+    new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+  );
+  plinth.position.y = 0.09;
+  plinth.receiveShadow = true;
+  g.add(plinth);
+
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0xfafaf9 });
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.8, 0.16), wallMat);
+  backW.position.set(0, 1.08, -1.25);
+  backW.castShadow = true;
+  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.8, 2.65), wallMat);
+  sideL.position.set(-1.72, 1.08, 0);
+  sideL.castShadow = true;
+  g.add(backW, sideL);
+
+  // Billing Desk with Duplicate INV-6016 twin stacks
+  const desk = new THREE.Mesh(
+    new THREE.BoxGeometry(1.3, 0.45, 0.7),
+    new THREE.MeshLambertMaterial({ color: 0x64748b })
+  );
+  desk.position.set(-0.85, 0.4, -0.35);
+  g.add(desk);
+
+  const stackMat = new THREE.MeshLambertMaterial({ color: 0x6929c4 });
+  const invStack1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.24), stackMat);
+  invStack1.position.set(-1.05, 0.81, -0.35);
+  const invStack2 = invStack1.clone();
+  invStack2.position.set(-0.62, 0.81, -0.35);
+  addInkOutline(invStack1, 1.06);
+  addInkOutline(invStack2, 1.06);
+  g.add(invStack1, invStack2);
+
+  // Cashier Lapping Carousel (3 rotating cash blocks BKM-8803..8805)
+  const vaultBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.65, 0.7, 0.45, 16),
+    new THREE.MeshLambertMaterial({ color: 0x334155 })
+  );
+  vaultBase.position.set(0.85, 0.4, -0.2);
+  g.add(vaultBase);
+
+  const tokenColors = [0x10b981, 0xf59e0b, 0xef4444];
+  lappingTokens = [];
+  for (let i = 0; i < 3; i++) {
+    const tok = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.24, 0.18),
+      new THREE.MeshLambertMaterial({ color: tokenColors[i] })
+    );
+    tok.castShadow = true;
+    addInkOutline(tok, 1.08);
+    g.add(tok);
+    lappingTokens.push(tok);
+  }
+
+  // Cashier & Billing Staff
+  const pBilling = createMiniaturePerson(0x6929c4, 0x1e293b, false);
+  pBilling.position.set(-0.85, 0.18, 0.45);
+  pBilling.rotation.y = Math.PI;
+  const pCashier = createMiniaturePerson(0x9f1853, 0x1e293b, false);
+  pCashier.position.set(0.85, 0.18, 0.55);
+  pCashier.rotation.y = Math.PI;
+  g.add(pBilling, pCashier);
+
+  // Cutaway Shell: Front wall & Purple Finance Roof
+  const shellGroup = new THREE.Group();
+  const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.8, 2.65), wallMat);
+  sideR.position.set(1.72, 1.08, 0);
+  const frontW = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.8, 0.16), wallMat);
+  frontW.position.set(-0.55, 1.08, 1.25);
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(3.9, 0.26, 2.95),
+    new THREE.MeshLambertMaterial({ color: 0x6929c4 })
+  );
+  roof.position.set(0, 2.12, 0);
+  roof.castShadow = true;
+  addInkOutline(roof, 1.025);
+
+  shellGroup.add(sideR, frontW, roof);
+  registerZoneMesh(`z4`, shellGroup, true);
+  g.add(shellGroup);
+
+  registerZoneMesh(`z4`, g, false);
+  zoneGroups.z4 = g;
+  islandRoot.add(g);
+}
+
+function buildZone5Auditor() {
+  const g = new THREE.Group();
+  g.position.set(0.2, 0, 3.0);
+
+  // Elevated Audit Plaza
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(3.4, 0.28, 3.0),
+    new THREE.MeshLambertMaterial({ color: 0xe2e8f0 })
+  );
+  base.position.y = 0.14;
+  base.receiveShadow = true;
+  base.castShadow = true;
+  g.add(base);
+
+  // KKP Examination Table
+  const kkpTable = new THREE.Mesh(
+    new THREE.BoxGeometry(2.0, 0.55, 1.15),
+    new THREE.MeshLambertMaterial({ color: 0x1e293b })
+  );
+  kkpTable.position.set(0, 0.55, -0.2);
+  kkpTable.castShadow = true;
+  addInkOutline(kkpTable, 1.025);
+  g.add(kkpTable);
+
+  // 4 AJE Tablets (AJE-01..04) resting flush on KKP table
+  const ajeColors = [0xef4444, 0xef4444, 0x2563eb, 0xef4444];
+  ajeColors.forEach((col, idx) => {
+    const tab = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.24, 0.14),
+      new THREE.MeshLambertMaterial({ color: col })
+    );
+    tab.position.set(-0.68 + idx * 0.45, 0.94, -0.2);
+    tab.castShadow = true;
+    addInkOutline(tab, 1.08);
+    g.add(tab);
+  });
+
+  // High Control Risk Totem Mast
+  const mast = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.1, 2.2, 10),
+    new THREE.MeshLambertMaterial({ color: 0x334155 })
+  );
+  mast.position.set(1.2, 1.35, -0.95);
+  const signalTop = new THREE.Mesh(
+    new THREE.BoxGeometry(0.45, 0.45, 0.45),
+    new THREE.MeshLambertMaterial({ color: 0x198038, emissive: 0x14532d, emissiveIntensity: 0.35 })
+  );
+  signalTop.position.set(1.2, 2.55, -0.95);
+  addInkOutline(signalTop, 1.08);
+  g.add(mast, signalTop);
+
+  // Lead Auditor Figure
+  const auditor = createMiniaturePerson(0x18181b, 0x334155, true);
+  auditor.position.set(-0.15, 0.28, 0.72);
+  auditor.rotation.y = Math.PI;
+  g.add(auditor);
+
+  registerZoneMesh(`z5`, g, false);
+  zoneGroups.z5 = g;
+  islandRoot.add(g);
+}
+
+function buildTransactionFlowRoutes() {
+  // Forward Curve: Z1 -> Z2 -> Z3 -> Z4 -> Z5
+  const forwardPts = [
+    new THREE.Vector3(-5.0, 0.22, -2.0),
+    new THREE.Vector3(-2.5, 0.22, -0.5),
+    new THREE.Vector3(0.4, 0.22, -1.8),
+    new THREE.Vector3(3.2, 0.22, -0.4),
+    new THREE.Vector3(4.2, 0.22, 0.3),
+    new THREE.Vector3(0.2, 0.22, 0.2),
+    new THREE.Vector3(-4.6, 0.22, 1.4),
+    new THREE.Vector3(-2.4, 0.22, 2.4),
+    new THREE.Vector3(0.2, 0.36, 2.8)
+  ];
+  forwardCurve = new THREE.CatmullRomCurve3(forwardPts, false, `catmullrom`, 0.25);
+
+  // Backward Curve: Z5 -> Z4 -> Z3 -> Z2 -> Z1
+  const backwardPts = [...forwardPts].reverse();
+  backwardCurve = new THREE.CatmullRomCurve3(backwardPts, false, `catmullrom`, 0.25);
+
+  // Subtle track guide tube flush above road
+  const tubeGeo = new THREE.TubeGeometry(forwardCurve, 64, 0.055, 6, false);
+  const tubeMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.45 });
+  const tube = new THREE.Mesh(tubeGeo, tubeMat);
+  islandRoot.add(tube);
+
+  // Animated Flow Packets
+  packetPool = [];
+  for (let i = 0; i < 8; i++) {
+    const pkt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.26, 0.26),
+      new THREE.MeshLambertMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.5 })
+    );
+    addInkOutline(pkt, 1.08);
+    islandRoot.add(pkt);
+    packetPool.push({ mesh: pkt, offset: i / 8 });
+  }
+
+  // Directional Chevrons along path (oriented along tangent)
+  flowChevrons = [];
+  const coneGeo = new THREE.ConeGeometry(0.16, 0.34, 4);
+  coneGeo.rotateX(Math.PI / 2); // Tip points +Z
+  for (let i = 0; i < 6; i++) {
+    const chev = new THREE.Mesh(
+      coneGeo,
+      new THREE.MeshLambertMaterial({ color: 0xf59e0b })
+    );
+    islandRoot.add(chev);
+    flowChevrons.push({ mesh: chev, u: (i + 0.5) / 6 });
+  }
+}
+
+// ============================================================================
+// 4. SELECTION, SOFT GLOW & CONTEXT DIMMING (SKILL.md Inspection Recipe)
+// ============================================================================
+function clearZoneVisualEmphasis() {
+  // Restore exact original materials & dispose owned clones
+  zoneOriginalMaterials.forEach((entries, zid) => {
+    entries.forEach(({ mesh, material }) => {
+      if (mesh.material !== material) {
+        if (mesh.material && typeof mesh.material.dispose === `function`) {
+          mesh.material.dispose();
+        }
+        mesh.material = material;
+      }
+    });
+  });
+
+  // Remove feature edge overlays
+  zoneHighlightOverlays.forEach((edgesList) => {
+    edgesList.forEach((edgeObj) => {
+      if (edgeObj.parent) edgeObj.parent.remove(edgeObj);
+      if (edgeObj.geometry) edgeObj.geometry.dispose();
+      if (edgeObj.material) edgeObj.material.dispose();
+    });
+  });
+  zoneHighlightOverlays.clear();
+}
+
+function applyZoneVisualEmphasis(selectedZoneId) {
+  clearZoneVisualEmphasis();
+  if (!selectedZoneId || !zoneGroups[selectedZoneId]) return;
+
+  zoneOriginalMaterials.forEach((entries, zid) => {
+    const isSelected = zid === selectedZoneId;
+    const edgeOverlays = [];
+
+    entries.forEach(({ mesh, material }) => {
+      if (!material || material.isMeshBasicMaterial) return;
+      const cloned = material.clone();
+      if (isSelected) {
+        if (`emissive` in cloned) {
+          cloned.emissive = new THREE.Color(0x2563eb);
+          cloned.emissiveIntensity = 0.22;
+        }
+        // Add crisp gold/blue EdgesGeometry highlight on primary solids
+        if (mesh.geometry && !mesh.userData.isShell) {
+          const edgesGeo = new THREE.EdgesGeometry(mesh.geometry, 28);
+          const edgesMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.9 });
+          const lines = new THREE.LineSegments(edgesGeo, edgesMat);
+          mesh.add(lines);
+          edgeOverlays.push(lines);
+        }
+      } else {
+        // Dim other zones cleanly
+        if (`color` in cloned) {
+          cloned.color.multiplyScalar(0.55);
+        }
+      }
+      mesh.material = cloned;
+    });
+
+    if (edgeOverlays.length > 0) {
+      zoneHighlightOverlays.set(zid, edgeOverlays);
+    }
+  });
+}
+
+function applyInsideCutawayState() {
+  const active = appState.insideMode;
+  Object.keys(zoneShellMeshes).forEach((zid) => {
+    const list = zoneShellMeshes[zid] || [];
+    list.forEach((mesh) => {
+      // If Bedah is active, turn exterior shell roofs/front walls semi-transparent ghost or hidden
+      mesh.visible = !active;
+    });
+  });
+  const xrayBtn = document.getElementById(`xray`);
+  if (xrayBtn) xrayBtn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+}
+
+// ============================================================================
+// 5. CAMERA ORBIT, FOCUS TWEEN & RAYCASTING
+// ============================================================================
+function startCameraFocus(targetVec, camOffsetVec) {
+  const newTarget = targetVec.clone();
+  const newPos = targetVec.clone().add(camOffsetVec);
+
+  if (reducedMotionQuery.matches) {
+    camTarget.copy(newTarget);
+    currentCamPos.copy(newPos);
+    camSpherical.setFromVector3(currentCamPos.clone().sub(camTarget));
+    camera.position.copy(currentCamPos);
+    camera.lookAt(camTarget);
+    focusTween = null;
+    return;
+  }
+
+  focusTween = {
+    startPos: currentCamPos.clone(),
+    endPos: newPos,
+    startTarget: camTarget.clone(),
+    endTarget: newTarget,
+    progress: 0,
+    duration: 0.45
+  };
+}
+
+function cancelFocusTween() {
+  focusTween = null;
+}
+
+function resetHeroView() {
+  cancelFocusTween();
+  startCameraFocus(HERO_TARGET, HERO_POS.clone().sub(HERO_TARGET));
+  announce(`Tampilan kamera direset ke sudut hero.`);
+}
+
+function bindStageEvents(canvas) {
+  canvas.addEventListener(`pointerdown`, (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointerState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointerState.pointers.size === 1) {
+      pointerState.down = true;
+      pointerState.button = e.button;
+      pointerState.startX = e.clientX;
+      pointerState.startY = e.clientY;
+      pointerState.lastX = e.clientX;
+      pointerState.lastY = e.clientY;
+      pointerState.movedDist = 0;
+    } else if (pointerState.pointers.size === 2) {
+      cancelFocusTween();
+      const pts = Array.from(pointerState.pointers.values());
+      pointerState.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvas.addEventListener(`pointermove`, (e) => {
+    if (!pointerState.pointers.has(e.pointerId)) return;
+    pointerState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointerState.pointers.size === 2) {
+      cancelFocusTween();
+      const pts = Array.from(pointerState.pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const delta = dist - pointerState.lastPinchDist;
+      pointerState.lastPinchDist = dist;
+      camSpherical.radius = Math.max(9, Math.min(36, camSpherical.radius - delta * 0.04));
+      return;
+    }
+
+    if (!pointerState.down) return;
+    const dx = e.clientX - pointerState.lastX;
+    const dy = e.clientY - pointerState.lastY;
+    pointerState.lastX = e.clientX;
+    pointerState.lastY = e.clientY;
+    pointerState.movedDist += Math.hypot(dx, dy);
+
+    if (pointerState.movedDist > 4) {
+      cancelFocusTween();
+    }
+
+    if (e.shiftKey || pointerState.button === 2) {
+      // Pan camera target
+      const right = new THREE.Vector3();
+      const up = new THREE.Vector3();
+      camera.getWorldDirection(up);
+      right.crossVectors(up, camera.up).normalize();
+      const panSpeed = camSpherical.radius * 0.0016;
+      camTarget.addScaledVector(right, -dx * panSpeed);
+      camTarget.z = Math.max(-7, Math.min(7, camTarget.z - dy * panSpeed));
+      camTarget.x = Math.max(-9, Math.min(9, camTarget.x));
+    } else {
+      // Free Orbit rotation
+      camSpherical.theta -= dx * 0.0065;
+      camSpherical.phi = Math.max(0.28, Math.min(1.38, camSpherical.phi - dy * 0.0055));
+    }
+  });
+
+  function onPointerRelease(e) {
+    const wasSingle = pointerState.pointers.size === 1 && pointerState.down;
+    const totalMoved = pointerState.movedDist;
+    pointerState.pointers.delete(e.pointerId);
+    if (pointerState.pointers.size === 0) {
+      pointerState.down = false;
+    }
+
+    // Click vs Drag check (< 6px = deliberate selection click)
+    if (wasSingle && totalMoved < 6 && e.button === 0) {
+      handleStageClick(e.clientX, e.clientY);
+    }
+  }
+
+  canvas.addEventListener(`pointerup`, onPointerRelease);
+  canvas.addEventListener(`pointercancel`, onPointerRelease);
+  canvas.addEventListener(`contextmenu`, (e) => e.preventDefault());
+
+  canvas.addEventListener(`wheel`, (e) => {
+    e.preventDefault();
+    cancelFocusTween();
+    camSpherical.radius = Math.max(9, Math.min(36, camSpherical.radius + e.deltaY * 0.015));
+  }, { passive: false });
+
+  // Keyboard navigation on canvas & global shortcuts
+  window.addEventListener(`keydown`, (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : ``;
+    if (tag === `select` || tag === `input` || tag === `textarea`) return;
+
+    if (e.key === `r` || e.key === `R`) {
+      resetHeroView();
+    } else if (e.key === `Escape`) {
+      clearSelection();
+    } else if (e.key >= `1` && e.key <= `5`) {
+      selectZone(`z` + e.key, true);
+    } else if (e.key === ` ` && e.target === canvas) {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.target === canvas) {
+      if (e.key === `ArrowLeft`) { cancelFocusTween(); camSpherical.theta += 0.12; }
+      if (e.key === `ArrowRight`) { cancelFocusTween(); camSpherical.theta -= 0.12; }
+      if (e.key === `ArrowUp`) { cancelFocusTween(); camSpherical.phi = Math.max(0.28, camSpherical.phi - 0.08); }
+      if (e.key === `ArrowDown`) { cancelFocusTween(); camSpherical.phi = Math.min(1.38, camSpherical.phi + 0.08); }
+    }
+  });
+}
+
+function handleStageClick(clientX, clientY) {
+  const canvas = document.getElementById(`stage`);
+  if (!canvas || !camera || !islandRoot) return;
+  const rect = canvas.getBoundingClientRect();
+  ndcPointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  ndcPointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(ndcPointer, camera);
+  const hits = raycaster.intersectObjects(islandRoot.children, true);
+  for (let i = 0; i < hits.length; i++) {
+    const obj = hits[i].object;
+    if (!obj.visible || obj.userData.isOutline) continue;
+    if (obj.userData && obj.userData.zoneId) {
+      selectZone(obj.userData.zoneId, true);
+      return;
+    }
+  }
+}
+
+// ============================================================================
+// 6. DETERMINISTIC ANIMATION LOOP & LIVE ZONE LABEL PROJECTION
+// ============================================================================
+let lastTime = performance.now();
+
+function evaluateDioramaAtTime(t) {
+  const isReduced = reducedMotionQuery.matches;
+  const animT = isReduced ? 0 : t;
+
+  // 1. Pulse Credit-Bypass Warning Beacon in Zone 1
+  if (warningBeacon) {
+    warningBeacon.rotation.y = animT * 1.4;
+    warningBeacon.position.y = 2.82 + Math.sin(animT * 3.0) * 0.08;
+  }
+
+  // 2. Pulse Bill & Hold Crate in Zone 2
+  if (billHoldCrate) {
+    const s = 1 + Math.sin(animT * 4.0) * 0.04;
+    billHoldCrate.scale.set(s, 1, s);
+  }
+
+  // 3. Truck Depart/Approach Cycle on Dock in Zone 3 + Cutoff Sign
+  if (truckObj) {
+    const cycle = (Math.sin(animT * 0.65) + 1) * 0.5;
+    truckObj.position.x = 0.25 + cycle * 1.1;
+  }
+  if (cutoffSign) {
+    cutoffSign.rotation.y = Math.sin(animT * 1.2) * 0.25;
+  }
+
+  // 4. Cashier Lapping Rotating Carousel in Zone 4
+  if (lappingTokens.length === 3) {
+    lappingTokens.forEach((tok, idx) => {
+      const ang = animT * 1.15 + (idx * Math.PI * 2) / 3;
+      tok.position.set(0.85 + Math.cos(ang) * 0.44, 0.78 + Math.sin(animT * 2 + idx) * 0.05, -0.2 + Math.sin(ang) * 0.44);
+      tok.rotation.y = -ang;
+    });
+  }
+
+  // 5. Harbor Water Gentle Pixel Ripple
+  if (waterMesh) {
+    waterMesh.position.y = 0.02 + Math.sin(animT * 1.8) * 0.02;
+  }
+
+  // 6. Flow Mode Packets & Chevrons (Forward Tracing vs Backward Vouching)
+  const isForward = appState.flowMode === `forward`;
+  const activeCurve = isForward ? forwardCurve : backwardCurve;
+  const packetColor = isForward ? 0x0ea5e9 : 0xf59e0b;
+  const emissiveColor = isForward ? 0x0369a1 : 0xb45309;
+
+  if (activeCurve) {
+    packetPool.forEach((p) => {
+      const u = (p.offset + animT * 0.09) % 1;
+      const pos = activeCurve.getPointAt(u);
+      p.mesh.position.copy(pos);
+      p.mesh.position.y += 0.14;
+      p.mesh.rotation.y = animT * 1.6;
+      if (p.mesh.material && p.mesh.material.color) {
+        p.mesh.material.color.setHex(packetColor);
+        p.mesh.material.emissive.setHex(emissiveColor);
+      }
+    });
+
+    flowChevrons.forEach((c) => {
+      const pos = activeCurve.getPointAt(c.u);
+      const tangent = activeCurve.getTangentAt(c.u).normalize();
+      c.mesh.position.copy(pos);
+      c.mesh.position.y += 0.08;
+      c.mesh.lookAt(pos.clone().add(tangent));
+      if (c.mesh.material && c.mesh.material.color) {
+        c.mesh.material.color.setHex(packetColor);
+      }
+    });
+  }
+}
+
+function updateAnchorLabel() {
+  const lbl = document.getElementById(`anchorLabel`);
+  const wrap = document.getElementById(`stageWrap`);
+  if (!lbl || !wrap || !camera) return;
+
+  const zid = appState.selectedZone;
+  if (!zid || !zoneGroups[zid] || !ZONES_DATA[zid]) {
+    lbl.classList.remove(`is-visible`);
+    return;
+  }
+
+  const grp = zoneGroups[zid];
+  const off = ZONES_DATA[zid].anchorOffset;
+  const worldPos = grp.position.clone().add(new THREE.Vector3(off[0], off[1], off[2]));
+  const projected = worldPos.project(camera);
+
+  if (projected.z > 1 || projected.z < -1) {
+    lbl.classList.remove(`is-visible`);
+    return;
+  }
+
+  const x = (projected.x * 0.5 + 0.5) * wrap.clientWidth;
+  const y = (-projected.y * 0.5 + 0.5) * wrap.clientHeight;
+  lbl.textContent = ZONES_DATA[zid].shortName;
+  lbl.style.left = x + `px`;
+  lbl.style.top = y + `px`;
+  lbl.classList.add(`is-visible`);
+}
+
+function animateLoop() {
+  requestAnimationFrame(animateLoop);
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (appState.isPlaying && !reducedMotionQuery.matches) {
+    appState.t += dt;
+  }
+
+  // Update camera tween or spherical orbit
+  if (focusTween) {
+    focusTween.progress += dt / focusTween.duration;
+    const p = Math.min(1, focusTween.progress);
+    const ease = 1 - Math.pow(1 - p, 3);
+    currentCamPos.lerpVectors(focusTween.startPos, focusTween.endPos, ease);
+    camTarget.lerpVectors(focusTween.startTarget, focusTween.endTarget, ease);
+    camSpherical.setFromVector3(currentCamPos.clone().sub(camTarget));
+    if (p >= 1) focusTween = null;
+  } else {
+    const offset = new THREE.Vector3().setFromSpherical(camSpherical);
+    currentCamPos.copy(camTarget).add(offset);
+  }
+
+  camera.position.copy(currentCamPos);
+  camera.lookAt(camTarget);
+
+  evaluateDioramaAtTime(appState.t);
+  updateAnchorLabel();
+
+  if (renderer && scene && camera) {
+    renderer.render(scene, camera);
+  }
+}
+
+// ============================================================================
+// 7. UI CONTROLLER & CASE WORKPAPER RENDERER
+// ============================================================================
+function selectZone(zoneId, shouldFocus = false) {
+  if (!zoneId || !ZONES_DATA[zoneId]) {
+    clearSelection();
+    return;
+  }
+  appState.selectedZone = zoneId;
+
+  // Automatically reveal interior if user inspects Zone 1, 2, or 4 (or keep user Bedah state)
+  if (shouldFocus && zoneGroups[zoneId]) {
+    const zData = ZONES_DATA[zoneId];
+    const targetPos = zoneGroups[zoneId].position.clone().add(new THREE.Vector3(0, 0.8, 0));
+    const camOff = new THREE.Vector3(zData.cameraOffset[0], zData.cameraOffset[1], zData.cameraOffset[2]);
+    startCameraFocus(targetPos, camOff);
+  }
+
+  applyZoneVisualEmphasis(zoneId);
+  applyStateToUI();
+  savePersistence();
+  announce(`Memilih ` + ZONES_DATA[zoneId].name);
+}
+
+function clearSelection() {
+  appState.selectedZone = null;
+  clearZoneVisualEmphasis();
+  applyStateToUI();
+  savePersistence();
+  announce(`Kembali ke ikhtisar semua zona.`);
+}
+
+function onPickerChange(val) {
+  if (!val) {
+    clearSelection();
+  } else {
+    selectZone(val, true);
+  }
+}
+
+function stepZone(delta) {
+  const order = [`z1`, `z2`, `z3`, `z4`, `z5`];
+  if (!appState.selectedZone) {
+    selectZone(delta > 0 ? `z1` : `z5`, true);
+    return;
+  }
+  const idx = order.indexOf(appState.selectedZone);
+  const nextIdx = (idx + delta + order.length) % order.length;
+  selectZone(order[nextIdx], true);
+}
+
+function setFlowMode(mode) {
+  if (mode !== `forward` && mode !== `backward`) return;
+  appState.flowMode = mode;
+  applyStateToUI();
+  savePersistence();
+  announce(`Mode simulasi diubah ke ` + FLOW_MODES[mode].title);
+}
+
+function togglePlay() {
+  appState.isPlaying = !appState.isPlaying;
+  const playBtn = document.getElementById(`play`);
+  if (playBtn) playBtn.textContent = appState.isPlaying ? `Jeda` : `Putar`;
+  announce(appState.isPlaying ? `Simulasi 3D diputar.` : `Simulasi 3D dijeda.`);
+}
+
+function toggleInside() {
+  appState.insideMode = !appState.insideMode;
+  applyInsideCutawayState();
+  savePersistence();
+  announce(appState.insideMode ? `Mode Bedah aktif: atap bangunan dibuka.` : `Mode Bedah nonaktif.`);
+}
+
+function togglePixelMode() {
+  appState.pixelMode = !appState.pixelMode;
+  const canvas = document.getElementById(`stage`);
+  const btn = document.getElementById(`pixelToggle`);
+  if (canvas) canvas.classList.toggle(`is-pixelated`, appState.pixelMode);
+  if (btn) btn.setAttribute(`aria-pressed`, appState.pixelMode ? `true` : `false`);
+  updateRendererSize();
+  savePersistence();
+  announce(appState.pixelMode ? `Estetika Classic Pixel Art aktif.` : `Estetika Halus Toon aktif.`);
+}
+
+function switchTab(tabName) {
+  appState.activeTab = tabName;
+  const exploreTab = document.getElementById(`tab-explore`);
+  const learnTab = document.getElementById(`tab-learn`);
+  const explorePanel = document.getElementById(`explore-panel`);
+  const learnPanel = document.getElementById(`learn-panel`);
+
+  const isExplore = tabName === `explore`;
+  if (exploreTab) {
+    exploreTab.setAttribute(`aria-selected`, isExplore ? `true` : `false`);
+    exploreTab.tabIndex = isExplore ? 0 : -1;
+  }
+  if (learnTab) {
+    learnTab.setAttribute(`aria-selected`, !isExplore ? `true` : `false`);
+    learnTab.tabIndex = !isExplore ? 0 : -1;
+  }
+  if (explorePanel) explorePanel.hidden = !isExplore;
+  if (learnPanel) learnPanel.hidden = isExplore;
+}
+
+function toggleVerified(findingId) {
+  const idx = appState.verifiedIds.indexOf(findingId);
+  if (idx >= 0) {
+    appState.verifiedIds.splice(idx, 1);
+  } else {
+    appState.verifiedIds.push(findingId);
+  }
+  applyStateToUI();
+  savePersistence();
+}
+
+function applyStateToUI() {
+  // Update stage top zone pills
+  document.querySelectorAll(`.zone-chip`).forEach((btn) => {
+    btn.classList.toggle(`is-selected`, btn.dataset.zone === appState.selectedZone);
+  });
+
+  // Update lesson step buttons
+  document.querySelectorAll(`.step-btn`).forEach((btn) => {
+    btn.classList.toggle(`is-active`, btn.dataset.step === appState.selectedZone);
+  });
+
+  // Update select dropdown
+  const picker = document.getElementById(`parts`);
+  if (picker) picker.value = appState.selectedZone || ``;
+
+  // Update clear button
+  const clearBtn = document.getElementById(`clearPart`);
+  if (clearBtn) clearBtn.hidden = !appState.selectedZone;
+
+  // Update flow switch buttons & top-right stage pill
+  const isFwd = appState.flowMode === `forward`;
+  document.querySelectorAll(`.flow-btn`).forEach((btn) => {
+    btn.setAttribute(`aria-pressed`, btn.dataset.flow === appState.flowMode ? `true` : `false`);
+  });
+  const flowPill = document.getElementById(`flowPill`);
+  const flowTag = document.getElementById(`flowDirTag`);
+  const flowNote = document.getElementById(`flowSummaryNote`);
+  if (flowPill) {
+    flowPill.classList.toggle(`is-forward`, isFwd);
+    flowPill.classList.toggle(`is-backward`, !isFwd);
+  }
+  if (flowTag) flowTag.textContent = FLOW_MODES[appState.flowMode].shortPill;
+  if (flowNote) flowNote.textContent = FLOW_MODES[appState.flowMode].summary;
+
+  // Update Pixel & Inside buttons
+  const canvas = document.getElementById(`stage`);
+  const pixBtn = document.getElementById(`pixelToggle`);
+  if (canvas) canvas.classList.toggle(`is-pixelated`, appState.pixelMode);
+  if (pixBtn) pixBtn.setAttribute(`aria-pressed`, appState.pixelMode ? `true` : `false`);
+  applyInsideCutawayState();
+
+  // Update Verification Progress
+  const doneCount = appState.verifiedIds.length;
+  const pct = Math.round((doneCount / ALL_FINDING_IDS.length) * 100);
+  const progTxt = document.getElementById(`verifyProgressText`);
+  const progFill = document.getElementById(`verifyProgressFill`);
+  if (progTxt) progTxt.textContent = `${doneCount} / ${ALL_FINDING_IDS.length} temuan`;
+  if (progFill) progFill.style.width = `${pct}%`;
+
+  // Update Readout & Finding List
+  const titleEl = document.getElementById(`phaseTitle`);
+  const metaEl = document.getElementById(`phaseMeta`);
+  const explainEl = document.getElementById(`explainText`);
+  const tagsEl = document.getElementById(`assertionTags`);
+  const listEl = document.getElementById(`findingList`);
+  const kpiEl = document.getElementById(`overviewKpis`);
+
+  if (!appState.selectedZone) {
+    const fInfo = FLOW_MODES[appState.flowMode];
+    if (titleEl) titleEl.textContent = fInfo.title;
+    if (metaEl) metaEl.textContent = fInfo.meta;
+    if (explainEl) explainEl.textContent = fInfo.summary;
+    if (tagsEl) {
+      tagsEl.innerHTML = isFwd
+        ? `<span class="tag info">Uji Kelengkapan (Completeness)</span><span class="tag warn">Deteksi Understatement</span>`
+        : `<span class="tag err">Uji Keterjadian (Occurrence)</span><span class="tag warn">Deteksi Overstatement</span>`;
+    }
+    if (kpiEl) kpiEl.hidden = false;
+    if (listEl) {
+      listEl.innerHTML = `
+        <div class="finding-card">
+          <div class="finding-head">
+            <span class="finding-id">4 Usulan Jurnal Penyesuaian (AJE)</span>
+            <span class="finding-amt over">Neto +Rp139.000.000</span>
+          </div>
+          <p class="finding-desc">Klik salah satu zona pada diorama 3D atau daftar cepat di atas untuk menginspeksi dokumen sumber (PO, SO, BOL, Faktur, BKM) serta rincian koreksi AJE-01 s.d. AJE-04.</p>
+        </div>
+      `;
+    }
+  } else {
+    const z = ZONES_DATA[appState.selectedZone];
+    if (titleEl) titleEl.textContent = z.name;
+    if (metaEl) metaEl.textContent = z.meta;
+    if (explainEl) explainEl.textContent = z.summary;
+    if (tagsEl) {
+      tagsEl.innerHTML = z.assertions.map((a) => `<span class="tag ${a.cls}">${a.label}</span>`).join(``);
+    }
+    if (kpiEl) kpiEl.hidden = true;
+    if (listEl) {
+      listEl.innerHTML = z.findings.map((f) => {
+        const isTrackable = ALL_FINDING_IDS.includes(f.id);
+        const isDone = appState.verifiedIds.includes(f.id);
+        return `
+          <article class="finding-card ${isDone ? `is-verified` : ``}">
+            <div class="finding-head">
+              <span class="finding-id">${f.title}</span>
+              <span class="finding-amt ${f.amountCls}">${f.amountText}</span>
+            </div>
+            <div class="finding-doc">${f.docs}</div>
+            <p class="finding-desc">${f.desc}</p>
+            <div class="aje-box">${f.aje}</div>
+            ${isTrackable ? `
+              <button type="button" class="verify-btn ${isDone ? `is-done` : ``}" onclick="toggleVerified('${f.id}')">
+                ${isDone ? `✓ Terverifikasi di KKP` : `Tandai Terverifikasi di KKP`}
+              </button>
+            ` : ``}
+          </article>
+        `;
+      }).join(``);
+    }
+  }
+}
+
+function announce(msg) {
+  const el = document.getElementById(`announcer`);
+  if (el) el.textContent = msg;
+}
+
+// ============================================================================
+// 8. BOOTSTRAP
+// ============================================================================
+document.addEventListener(`DOMContentLoaded`, () => {
+  initThreeScene();
+  applyStateToUI();
+  initPersistence();
+});
+</script>
+</body>
+</html>
