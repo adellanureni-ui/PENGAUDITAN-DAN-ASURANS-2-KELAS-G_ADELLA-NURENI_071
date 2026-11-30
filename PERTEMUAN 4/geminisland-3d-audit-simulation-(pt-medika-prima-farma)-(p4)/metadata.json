@@ -1,0 +1,6 @@
+{
+  "name": "GeminIsland 3D — Audit Simulation (PT Medika Prima Farma)",
+  "description": "Simulasi praktikum auditing interaktif 3D berbasis Three.js dan PharmaFlow ERP v4.2 untuk pemeriksaan lapangan laporan keuangan PT Medika Prima Farma per 31 Desember 2023.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
